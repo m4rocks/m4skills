@@ -36,9 +36,9 @@ Or as a Claude Code plugin (prefixes skills with `m4:`):
 | `write` | docs, PR text, messages | Strips AI patterns from prose. |
 | `autonomy` | loaded by the others | Decides reversible calls without asking and asks only before irreversible or outward-facing steps. |
 | `repo` | loaded by the others | Commits only when told, never weakens a check, and isn't done until the leftovers are gone. |
-| `code` | loaded by the others | Keeps code readable without what-comments, reuses what exists, and extracts the shared part before copies drift. |
+| `code` | loaded by the others | Takes the easiest correct change, reuses or extracts shared code instead of copying, and keeps changes inside the existing interfaces. |
 | `report` | loaded by the others | Ends with a one-line outcome and, only when they have items, what needs you, what's unverified and risks, in under ten lines. |
 
 ## Credits
 
-The philosophy comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (poteto), and `write` is adapted from its unslop skill. `full-send`, `half-send`, `review`, `pr` and `babysit` are adapted from `full-send`, `full-stop`, `sol-loop`, `file-pr` and `babysit-pr` in [tstack](https://github.com/t3dotgg/tstack) by Theo Browne.
+The philosophy comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (poteto), and `write` is adapted from its unslop skill. The lazy-senior reuse ladder in `code` comes from [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert. `full-send`, `half-send`, `review`, `pr` and `babysit` are adapted from `full-send`, `full-stop`, `sol-loop`, `file-pr` and `babysit-pr` in [tstack](https://github.com/t3dotgg/tstack) by Theo Browne.

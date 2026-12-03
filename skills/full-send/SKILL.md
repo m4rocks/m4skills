@@ -3,7 +3,7 @@ name: full-send
 description: Only on 'full send' or explicit autonomous merge.
 ---
 
-Nobody is watching. Take the work to a merged PR and stay in the turn until then, without status messages. Follow `autonomy`, with these words granting: commits, pushing this task's branch, opening its PR, `--force-with-lease` after a rebase, merging once the gate passes, and any test method the proof needs, even where CLAUDE.md says to ask first.
+Nobody is watching. Take the work to a merged PR and stay in the turn until then, without status messages. Follow `autonomy`, with these words granting: commits, pushing this task's branch, opening its PR, `--force-with-lease` after a rebase, merging once the gate passes, and any test method the proof needs, even where AGENTS.md says to ask first.
 
 1. Branch, then do the work with `fix`, `change` or `implement`.
 2. Prove it with `verify`.
