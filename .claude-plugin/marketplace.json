@@ -8,7 +8,7 @@
     {
       "name": "m4",
       "source": "./",
-      "description": "Microskills that steer the agent one step at a time: fix, change, implement, verify, test, review, pr, babysit, full send and half send."
+      "description": "Lean, self-contained skills for coding agents: work, ship, pr, review, write and harden."
     }
   ]
 }
