@@ -8,7 +8,7 @@
     {
       "name": "m4",
       "source": "./",
-      "description": "Lean, self-contained skills for coding agents: work, ship, pr, review, write and harden."
+      "description": "Lean, self-contained skills for coding agents: work, verify, ship, pr, review, write and harden."
     }
   ]
 }

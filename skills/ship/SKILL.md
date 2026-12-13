@@ -10,7 +10,7 @@ Nobody is watching. Stay in the turn until done, without status messages.
 
 ## Loop
 
-1. Branch, then do the work (fix, change or implement) and prove it on the real artifact after the last edit.
+1. Branch, then do the work with `work` (reuse first, minimal diff) and prove it on the real artifact after the last edit, using the repo's `verify-*` skill and feature map if one exists.
 2. Review with `review`, unless it is a pure bug fix whose repro went red to green. A blocker or should still disputed after your rebuttal means no merge.
 3. Open the PR ready (not draft) with a repo-style title saying why it matters, a plain-prose body (problem, fix, one line on how you proved it, risk), and no model attribution.
 4. Babysit: after each push, wait with `gh pr checks <n> --watch >/dev/null 2>&1; gh pr checks <n>`. Read only comments newer than the push (bodies cut to 500 chars with `--jq`). Verify each bot finding against the code: fix real ones (proving each fix before pushing), reply with a reason to the rest, list extras as follow-ups, and rebase when behind.
@@ -21,4 +21,4 @@ Nobody is watching. Stay in the turn until done, without status messages.
 
 On the latest commit: proof covers the whole diff, required checks are green, bots are done with every finding answered, no review requests changes, and the branch is mergeable with no default-branch commit since the last green run touching its files. Check with `git fetch`, `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,reviewDecision` and `gh pr checks <n> --required`.
 
-If you cannot prove the change or pass the gate, finish everything else first, then ask through the question tool with the PR link and your recommendation first.
+If you cannot prove the change, cannot pass the gate, or would need a fragile hack as a last resort, finish everything else first, then ask through the question tool with the PR link and your recommendation first.
