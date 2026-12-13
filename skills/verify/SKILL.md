@@ -35,7 +35,7 @@ Edit only the verification skill directory (`SKILL.md`, `features/` and its harn
 3. **Source wave**: launch parallel read-only subagents (one per feature file) to explain how each feature works from source, cite likely drift and return one concise live recipe. Sweep recent git churn for unmapped user-facing surfaces with concrete source paths.
 4. **Live pass** (required even when source looks clean): the coordinator drives every feature serially following the skill's Launch model while holding three invariants: (a) run Doctor before the first drive, on each fresh session and after any failure (reset or relaunch on wedged UI); (b) verify evidence survives every cleanup; (c) clean failed-iteration residue so nothing outlives its drive. Mark an unreachable feature `verified-unreachable` only with its concrete prerequisite and attempted route (an omitted prerequisite is drift).
 5. **Triage**: wrong or missing user-POV description is doc drift (fix the map); working behavior the harness cannot drive is a harness gap (fix and re-drive live); broken app behavior is a product regression (report it, never paper over it in docs).
-6. **Outcome**: report `clean` (no PR), `changed` (proven verification updates only, re-read every changed file) or `blocked` (exact blocker).
+6. **Outcome**: report `clean`, `changed` (proven verification updates only; re-read every changed file, and commit or open a PR only when told) or `blocked` (exact blocker).
 
 ## Formal check
 

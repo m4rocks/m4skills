@@ -10,7 +10,7 @@ Nobody is watching. Stay in the turn until done, without status messages.
 
 ## Loop
 
-1. Branch, then do the work with `work` (reuse first, minimal diff) and prove it on the real artifact after the last edit, using the repo's `verify-*` skill and feature map if one exists.
+1. Branch, follow the `work` skill, and prove the change on the real artifact after the last edit (using the repo's `verify-*` skill and feature map if one exists).
 2. Review with `review`, unless it is a pure bug fix whose repro went red to green. A blocker or should still disputed after your rebuttal means no merge.
 3. Open the PR ready (not draft) with a repo-style title saying why it matters, a plain-prose body (problem, fix, one line on how you proved it, risk), and no model attribution.
 4. Babysit: after each push, wait with `gh pr checks <n> --watch >/dev/null 2>&1; gh pr checks <n>`. Read only comments newer than the push (bodies cut to 500 chars with `--jq`). Verify each bot finding against the code: fix real ones (proving each fix before pushing), reply with a reason to the rest, list extras as follow-ups, and rebase when behind.

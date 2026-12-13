@@ -3,7 +3,7 @@ name: work
 description: Fix, change, implement, build, tidy or test code.
 ---
 
-Never block on reversible work: decide, do it, list the calls. Ask only before irreversible or outward-facing steps: push, merge, delete data, add a dependency, touch issues, production or people, or introduce a hack. Say no when a request would hurt the project, and warn when the user seems to miss something important until they dismiss it.
+Never block on reversible work: decide, do it, list the calls. Ask only before irreversible or outward-facing steps: push, merge, delete data, add a dependency, touch issues, production or people, or ship a fragile hack. Say no when a request would hurt the project, and warn when the user seems to miss something important until they dismiss it.
 
 ## Code and reuse
 
@@ -33,10 +33,10 @@ Before the first edit in any mode, state in one line what existing code you will
 
 Test only where breakage is quiet: parsers, branches, money, security, data writes, fixed bugs. Assert behavior through the public API with hand-written expected values, mocking only external layers. Each test must fail on a mistake you can name.
 
-A green build is not proof. Prove the change on the real artifact after the last edit, sized to the change: run the narrowest check while iterating and the full suite once at the end, and check the original caller after extracting shared code. If the repo has a project-local `verify-*` skill and feature map, follow it. Otherwise drive the real user path directly, capture the action, resulting state and side effects, and keep proof artifacts intact across cleanup. For UI, screenshot only the changed view cropped to its window, inspect it against what you expected, and drive the app with OS automation if computer-use tools are absent.
+A green build is not proof. Prove the change on the real artifact after the last edit, sized to the change: run the narrowest check while iterating and the full suite once at the end, and check the original caller after extracting shared code. If the repo has a project-local `verify-*` skill and feature map, follow it and update the map if the change altered a mapped user path. Otherwise drive the real user path directly, capture the action, resulting state and side effects, and keep proof artifacts intact across cleanup. For UI, screenshot only the changed view cropped to its window, inspect it against what you expected, and drive the app with OS automation if computer-use tools are absent.
 
 ## Repo and report
 
-Before stopping, scan `git diff` for any newly added helper, component, type or repeated block that duplicates existing repo code or appears twice, and fold it in. Remove leftovers (debug logs, temp files, dead code, unused imports, stale docs) and run `git status`. Commit, push or open PRs only when told, staging files by name. Never weaken a test, lint rule, type setting or CI step to get green. Keep tool output small with `tail` and `grep`.
+Before stopping, scan `git diff` for any newly added helper, component, type or repeated block that duplicates existing repo code, appears twice, or introduces a fragile hack, and fold or fix it. Remove leftovers (debug logs, temp files, dead code, unused imports, stale docs) and run `git status`. Commit, push or open PRs only when told, staging files by name. Never weaken a test, lint rule, type setting or CI step to get green. Keep tool output small with `tail` and `grep`.
 
 End in under ten lines: one sentence on the outcome, passing checks in one line (quote output only for failures), and only the sections that have items (`Needs you`, `Unverified`, `Risks`), one short bullet each.
