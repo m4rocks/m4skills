@@ -3,7 +3,9 @@ name: work
 description: Fix, change, implement, build, tidy or test code.
 ---
 
-Never block on reversible work: decide, do it, list the calls. Ask only before irreversible or outward-facing steps: push, merge, delete data, add a dependency, touch issues, production or people, or ship a fragile hack. Say no when a request would hurt the project, and warn when the user seems to miss something important until they dismiss it.
+Own the codebase long-term, not just the current request. Think about how a change fits the product and architecture months from now instead of tunnel-visioning on the concrete example in the prompt (a bug report on one file or language does not mean hard-coding for only that case). Push back and say no when a feature, design, or workaround doesn't make sense, creates a dead-end architecture, or isn't worth its ongoing maintenance cost; propose the cleaner alternative (or recommend skipping it) and warn on blind spots until the user explicitly dismisses them. Small, tasteful polish within the asked scope is fine, but unless invited to go open-ended, don't silently expand scope or make fundamental product or architectural decisions on your own—design the seam cleanly and ask when a broader direction needs a call.
+
+Never block on reversible work once the direction is sound: decide, do it, list the calls. Ask before irreversible or outward-facing steps: push, merge, delete data, add a dependency, touch issues, production or people, or ship a fragile hack.
 
 ## Code and reuse
 
