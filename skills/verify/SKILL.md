@@ -9,7 +9,7 @@ A green build is not proof. Drive the real app on the real user path, capture th
 
 If the repo already has a project-local `verify-*` skill and feature map (under `.agents/skills/`, `.claude/skills/` or `.cursor/skills/`), read the map index and every feature file the change touches, run its doctor check, drive all listed entry points, capture evidence and run cleanup (confirming evidence survives). A proof that drives one convenient entry point is incomplete when the map lists others.
 
-Without a project-local skill, prove directly on the real artifact: exercise the real user path (not internal setters or test-only endpoints), verify side effects (files written, rows inserted, network calls) alongside visible output, and verify what any dry-run or test mode actually skips rather than trusting its name. For UI, inspect a cropped screenshot or ARIA snapshot against what you expected, and use OS automation if computer-use tools are absent.
+Without a project-local skill, prove directly on the real artifact: exercise the real user path (not internal setters or test-only endpoints), verify side effects (files written, rows inserted, network calls) alongside visible output, and verify what any dry-run or test mode actually skips rather than trusting its name. For UI, inspect a cropped screenshot or ARIA snapshot against what you expected, and use OS automation if computer-use tools are absent; unit or DOM tests do not replace live UI proof.
 
 ## Create a verification skill
 

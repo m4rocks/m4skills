@@ -15,7 +15,7 @@ Nobody is watching. Stay in the turn until done, without status messages.
 3. Open the PR ready (not draft) with a repo-style title saying why it matters, a plain-prose body (problem, fix, one line on how you proved it, risk), and no model attribution.
 4. Babysit: after each push, wait with `gh pr checks <n> --watch >/dev/null 2>&1; gh pr checks <n>`. Read only comments newer than the push (bodies cut to 500 chars with `--jq`). Verify each bot finding against the code: fix real ones (proving each fix before pushing), reply with a reason to the rest, list extras as follow-ups, and rebase when behind.
 5. Read the gate in its own call. In full send, merge the repo's usual way in a call by itself. Never use `--admin` or another bypass; if the harness refuses the merge, stop as blocked and name the permission rule that would allow it.
-6. Report in under ten lines, leading with the PR link and merge commit (or in half send: ready, waiting only on a required human approval, or blocked with what blocks it and what you tried).
+6. End with a short, scannable report leading with the PR link and merge commit (or in half send: ready, waiting on required human approval, or blocked with the exact blocker and what you tried), plus short bullets for any non-obvious **Decisions**, **Risks** or **Follow-ups** when present.
 
 ## Gate
 
