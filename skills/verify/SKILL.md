@@ -1,11 +1,16 @@
 ---
 name: verify
-description: Verify features, prove a change works, build or audit a repo verification skill and feature map, or formally check a high-risk invariant.
+description: Use for every code fix or behavior change, requests for proof, or to build or audit a repo verification skill and feature map, or formally check a high-risk invariant.
 ---
 
 A green build is not proof. Drive the real app on the real user path, capture the action, resulting state and side effects, and keep proof artifacts intact across cleanup. Never weaken a journey, check or property to make it pass.
 
 ## Verify a change
+
+1. Before testing, list each requested outcome and the observable result that would disprove it. Include the exact affected case, a control and any state that must stay unchanged.
+2. For bugs, observe the original symptom before the fix. Confirm the regression check ran and failed for that reason. A build error, zero matching tests or a timeout cannot establish the symptom. If already edited, use an isolated baseline when available. Never undo user work.
+3. After the last relevant edit, confirm the running artifact comes from the changed checkout. Repeat the same check and drive the original entry point. Compare protected state before and after. A fixture proves only the behavior exercised with that fixture.
+4. Report each outcome as **passed**, **failed** or **unverified** with the action, expected and actual result, and a command or evidence link. Wait for checks to finish. Retry failures through safe alternatives. For remaining gaps state what you tried and the exact obstacle. Never claim the whole fix works while a required outcome failed or lacks evidence.
 
 If the repo already has a project-local `verify-*` skill and feature map (under `.agents/skills/`, `.claude/skills/` or `.cursor/skills/`), read the map index and every feature file the change touches, run its doctor check, drive all listed entry points, capture evidence and run cleanup (confirming evidence survives). A proof that drives one convenient entry point is incomplete when the map lists others.
 

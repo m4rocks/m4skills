@@ -1,7 +1,21 @@
 ---
 name: work
-description: Fix, change, implement, build, tidy or test code.
+description: Investigate symptoms, explain why code behaves a certain way, diagnose, fix, change, implement, build, tidy or test code. Includes read-only requests, follow-ups, commits, pushes, version bumps and release tags.
 ---
+
+## Start here
+
+Carry the original symptom, constraints and requested proof across follow-ups, handoffs and worktree switches. Recheck the relevant source and build in the current checkout. Treat earlier conclusions as leads until supported by evidence.
+
+**Investigate only** means stay read-only. Unless the user asks for cause alone, complete all three steps before answering.
+
+1. Trace one affected case from the source of the data through each transformation to the user's result. Identify the first place the actual behavior diverges from the expected behavior.
+2. Test the explanation against a competing cause. For integrations, inspect both sides at the relevant version. Check what the provider already supplies before proposing extra calls. Distinguish missing, empty, unsupported and discarded values.
+3. Identify the smallest safe remedy. Check it against the original case, a contrasting case and any side effect the existing code avoids. State what it would still leave unsupported. If no remedy is established, name the unresolved fact and the check that would settle it.
+
+Cite the decisive observation or source for each conclusion. Label predictions and separate source inspection from runtime observations. Exhaust safe, available checks before reporting an unknown. Never change user settings to test a theory.
+
+**Fix** includes diagnosis. Capture the original failure before editing production code. Read the verify skill before choosing how to prove a change. Apply the remaining implementation steps only to authorized changes.
 
 Own the codebase long-term, not just the current request. Think about how a change fits the product and architecture months from now instead of tunnel-visioning on the concrete example in the prompt (a bug report on one file or language does not mean hard-coding for only that case). Push back and say no when a feature, design, or workaround doesn't make sense, creates a dead-end architecture, or isn't worth its ongoing maintenance cost; propose the cleaner alternative (or recommend skipping it) and warn on blind spots until the user explicitly dismisses them. Small, tasteful polish within the asked scope is fine, but unless invited to go open-ended, don't silently expand scope or make fundamental product or architectural decisions on your own—design the seam cleanly and ask when a broader direction needs a call.
 
@@ -28,7 +42,7 @@ Keep sibling implementations consistent: never let adapters drift apart by bolti
 
 Before the first edit in any mode, state in one line what existing code you will reuse, extend or extract (or why nothing in the repo fits).
 
-- **Fix**: Reproduce with a command that goes red on the exact symptom. Fix the root cause, never a patch where it surfaced; if it sits in shared code, grep callers and fix it once. After two failed fixes, test their shared premise. Done is that repro green.
+- **Fix**: Reproduce with a command that goes red on the exact symptom. Fix the root cause, never a patch where it surfaced; if it sits in shared code, grep callers and fix it once. After two failed fixes, test their shared premise. Rerun the same repro after the fix, then complete Test and verify below.
 - **Change**: Change behavior at its source with no compatibility shim. Update every caller, doc, config and test that encodes the old behavior, and delete the old path.
 - **Implement**: Find the closest existing feature and read only what the change touches. Name the data shape first, then build the smallest thing that meets the goal by extending existing pieces.
 - **Tidy**: Touch only the diff and the source of any copy in it. Cut what-comments, debris, dead guards, one-caller wrappers and reimplemented helpers, and merge near-copies. Anything that changes behavior becomes a finding, fixed only with a concrete failing case.
@@ -37,7 +51,15 @@ Before the first edit in any mode, state in one line what existing code you will
 
 Test only where breakage is quiet: parsers, branches, money, security, data writes, fixed bugs. Assert behavior through the public API with hand-written expected values, mocking only external layers. Each test must fail on a mistake you can name.
 
-A green build is not proof. Prove the change on the real artifact after the last edit, sized to the change: run the narrowest check while iterating and the full suite once at the end, and check the original caller after extracting shared code. If the repo has a project-local `verify-*` skill and feature map, follow it and update the map if the change altered a mapped user path. Otherwise drive the real user path directly, capture the action, resulting state and side effects, and keep proof artifacts intact across cleanup. For UI, screenshot only the changed view cropped to its window, inspect it against what you expected, and drive the app with OS automation if computer-use tools are absent; unit or DOM tests do not replace live UI proof. Never skip a verification you can run.
+For each requested outcome, record the action, expected result and observed result on the final build. Mark missing evidence unverified. A green build is not proof. Prove the change on the real artifact after the last edit, sized to the change: run the narrowest check while iterating and the full suite once at the end, and check the original caller after extracting shared code. If the repo has a project-local `verify-*` skill and feature map, follow it and update the map if the change altered a mapped user path. Otherwise drive the real user path directly, capture the action, resulting state and side effects, and keep proof artifacts intact across cleanup. For UI, screenshot only the changed view cropped to its window, inspect it against what you expected, and drive the app with OS automation if computer-use tools are absent; unit or DOM tests do not replace live UI proof. Never skip a verification you can run.
+
+## Before reporting success, committing or pushing
+
+- Finish all runnable checks first. A pending check means wait for its result. A skipped runnable check means run it now. Disclosing a skip does not finish the task. If the user explicitly waives a check, report the gap.
+- Exercise each requested surface separately, including desktop and mobile when both are in scope. Check the repo's documentation requirements and update affected docs. Recheck after changes.
+- For an authorized push, inspect the full outgoing commit range. Staging by filename does not isolate earlier commits. If unrelated commits would go out, isolate the requested change safely or ask before publishing them.
+- For a release tag, read the release workflow and compare the proposed tag with the authoritative version in the exact commit to be tagged. Resolve any mismatch before tagging. Check whether the tag already exists remotely. Never silently replace a published tag.
+- Bound network waits. After a push, verify the remote ref resolves to the intended commit. On timeout, check remote state before retrying. Confirm the matching workflow run by ref and commit before saying it started. If asked to ensure it passes, follow it to completion. Claim publication only after checking the published release.
 
 ## Repo and report
 
@@ -45,7 +67,7 @@ Before stopping, scan `git diff` for any newly added helper, component, type or 
 
 End with a short, scannable report: 1–2 sentences on the outcome, then only the bold-headed sections that have items (short bullets, no fluff; quote tool output only for failures):
 
-- **Verified**: checks run and live proof observed.
+- **Verified**: checks with outcomes, live observations and evidence links. Separate partial coverage from proven results.
 - **Decisions**: non-obvious calls or tradeoffs made and why.
 - **Risks**: caveats, edge cases or follow-ups worth watching.
 - **Needs you**: approvals or actions waiting on the user.
