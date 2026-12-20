@@ -38,6 +38,8 @@ Abstract along obvious extension axes, not around one-off features. When buildin
 
 Keep sibling implementations consistent: never let adapters drift apart by bolting on one-off or unused properties that only one adapter needs. When a new feature does not fit the existing interface cleanly across siblings, rethink and refactor the abstraction so it fits coherently rather than leaving dead fields on other adapters or scattering special-case branches in callers; keep purely internal details inside the implementation. Keep rules in one structure, validate at boundaries and make illegal states unrepresentable. Finish every caller, type and test the change reaches. Comments say why.
 
+Enforce cross-cutting rules structurally, not by memory. Never implement a concern that applies across routes, handlers, requests, or views (auth, permissions, tenant scoping, validation, error handling, headers, logging) as an opt-in helper that every caller must remember to invoke. Wire it once into the framework's or architecture's native seam (middleware, router guard, client interceptor, layout/provider, schema, or type boundary) so it applies by default and only explicit exceptions opt out. Newcomer test: if someone adds a new route or feature tomorrow without scouting the codebase, the right behavior should happen automatically—if forgetting a helper call breaks it, you wired it at the wrong layer.
+
 ## Approach
 
 Before the first edit in any mode, state in one line what existing code you will reuse, extend or extract (or why nothing in the repo fits).
