@@ -9,15 +9,13 @@ A green build is not proof. Drive the real app on the real user path, capture th
 
 1. Before testing, list each requested outcome and the observable result that would disprove it. Include the exact affected case, a control and any state that must stay unchanged.
 2. For bugs, observe the original symptom before the fix. Confirm the regression check ran and failed for that reason. A build error, zero matching tests or a timeout cannot establish the symptom. If you already edited, run the check against a scratch copy of the old code. Never undo user work.
-3. For new behavior, break each rule and confirm a check notices. `scripts/break_check.py`, next to this file, does it in a scratch copy and leaves the working tree alone:
+3. For new behavior, break each rule by hand and confirm a check notices:
+   1. Work in a scratch copy outside the repo, never in the user's working tree. Run the check there first and confirm it passes unbroken.
+   2. Remove one rule: drop the sort, the filter, the guard or the condition. Remove it rather than reverse it, because a reversed sort always fails while a missing one passes when the test data was already in order.
+   3. Run the check and read why it failed. It is **caught** only if an assertion about that rule failed. A syntax, import or build error, a timeout or zero matching tests is a bad break, so redo it. If everything still passes, the rule is **missed**: strengthen the check and break the rule again.
+   4. Restore the file from the original and confirm the check passes before the next rule, so one break never leaks into another.
 
-   ```bash
-   python3 <this skill>/scripts/break_check.py --test "npm test" <<'JSON'
-   [{"rule": "due today is not late", "file": "src/late.ts", "old": "days > 0", "new": "days >= 0"}]
-   JSON
-   ```
-
-   Give it one entry per rule, and remove the rule rather than reverse it. `MISSED` means the tests cannot see that rule. Read the reason beside each `CAUGHT`: a syntax or import error is a bad break, not a catch. When you changed code that already had callers, run ordinary and edge inputs through the old and new versions and account for every difference.
+   Cover every rule the change adds, including those in pages and templates, where the check may be the built or running app rather than a unit test. Afterwards delete the scratch copy and confirm `git status` shows only the intended change. When you changed code that already had callers, run ordinary and edge inputs through the old and new versions and account for every difference.
 4. After the last relevant edit, confirm the running artifact comes from the changed checkout. Repeat the same check and drive the original entry point. Compare protected state before and after. A fixture proves only the behavior exercised with that fixture.
 5. Report each outcome as **passed**, **failed** or **unverified** with the action, expected and actual result, and a command or evidence link. Wait for checks to finish. Retry failures through safe alternatives. For remaining gaps state what you tried and the exact obstacle. Never claim the whole fix works while a required outcome failed or lacks evidence.
 

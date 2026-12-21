@@ -3,7 +3,7 @@ name: work
 description: Always load before coding, debugging, investigating, refactoring, or testing. Use whenever asked to build, implement, fix, change, explain, diagnose, tidy, test, commit, push, bump versions, or tag releases.
 ---
 
-Aim for code the next person can change in one place, with evidence that it does what the user needs. Green checks alone show neither. Own the codebase long-term: ask how the change fits the product months from now, not only the example in the prompt.
+Aim for code the next person can change in one place, with evidence that it does what the user needs. Green checks alone show neither.
 
 ## Start
 
@@ -25,7 +25,7 @@ Cite the decisive source or observation, label predictions, and run every safe c
 
 - **Fix**: Reproduce the exact symptom with a command that goes red before you edit production code. Fix the root cause where it lives. Search for its callers and for copies of the same logic, and make the copies use the fixed version. Look for data the bug already damaged. After two failed fixes, test their shared premise.
 - **Change**: Change behavior at its source with no compatibility shim. Update every caller, doc, config and test that encodes the old behavior, and delete the old path.
-- **Implement**: Find the closest existing feature and read what the change touches. Name the data shape first, then extend existing pieces.
+- **Implement**: Find the closest existing feature and read what the change touches. Name the data shape first, then extend existing pieces. "The same way X works" asks for X's code, not a copy of it.
 - **Tidy**: Touch only the diff and the source of any copy in it. Cut debris, dead guards, what-comments, one-caller wrappers and near-copies. A behavior change becomes a finding, fixed only with a concrete failing case.
 
 ## Reuse before writing
@@ -39,15 +39,29 @@ Take the first step that fully solves it:
 
 Search twice before adding anything. First search for the **thing**: sibling features, shared folders and dependency manifests. Then search for each **rule** the change needs: a condition, formula, status check, default, format or error translation. A rule spelled out differently elsewhere is still the same rule.
 
-Before the first edit, write one line per rule: `rule: where the repo already states it: reuse, extract or new`. "Same rule as X" in your notes means extract it. Give it one named home and point X and your code at it, even when it is one short expression, because the next person will change one copy and miss the other. Keep two similar rules apart only when they could change for different reasons, and name the reason.
+### Share before you copy
 
-"Slightly different" is a reason to add a parameter or split a shared core from a thin variant, not to duplicate. This covers markup, forms, client request and error code, and styles too.
+Before the first edit, send this plan as a message, filled in:
+
+```
+Outcomes:  <each thing asked for, clause by clause> -> <file that delivers it>
+Rules:     <rule> -> <where the repo states it now> -> reuse | extract | new
+New files: <file> -> looks most like <existing file> -> both will use <shared piece>
+```
+
+"Mirrors X", "modeled on X" and "same pattern as X" are not plans. They mean a copy is coming, so the last column still has to name the piece that X and the new file will both use. If that piece does not exist yet, creating it is the first edit:
+
+1. Move the common part of X into the shared piece, with the differences as parameters or slots.
+2. Switch X to it and check that X behaves as before.
+3. Write the new file as a thin caller holding only what is different.
+
+Changing X for this is part of the task, not extra scope or risk to avoid. A copy leaves working code alone today, but the next person will fix one and miss the other. This covers whole pages, routes and handlers, components, markup, forms, request and error code and styles, as well as a rule that is one short expression. When the repo already holds several copies, merge them into the shared piece rather than add another. Calling the same small helpers does not count while the body around them is repeated. Write `nothing` in the last column only when the two would change for different reasons, and give the reason.
 
 ## Shape
 
 - Put a cross-cutting rule (auth, permissions, tenant scoping, validation, error handling, headers, logging) at the framework's own seam: middleware, router guard, interceptor, layout, schema or type. It applies by default, exceptions name the exact method, path and condition, and the seam covers unsupported methods, content types and uncaught errors. Test: someone who adds a route tomorrow without reading the code gets the right behavior.
 - Define a minimal interface for the first member of an open-ended family (providers, languages, adapters, formats). Keep one-off features concrete.
-- Keep siblings consistent. When a feature does not fit the shared interface, rework the interface rather than adding a field or branch for one adapter.
+- When a feature does not fit the shared interface, rework the interface rather than adding a field or branch for one adapter.
 - Keep each rule and each fact in one structure. Derive state and types from it instead of syncing copies. Make illegal states unrepresentable and reuse domain value types (`Money`, branded IDs) over raw primitives or joined strings.
 - Parse untrusted data once at the boundary with the repo's schema library, container shape first, not with an unsafe cast. Use `Map` or own-property checks for untrusted keys. Trust typed values inside.
 - Let errors keep their reason. Catch only to add context or translate at a boundary, and pass the original message or cause along.
@@ -59,9 +73,10 @@ Before the first edit, write one line per rule: `rule: where the repo already st
 Before editing, read the `verify` skill to choose the proof. Size the proof to the change. A copy or styling edit needs step 4 only. Otherwise try to show yourself wrong, in this order:
 
 1. **Old against new.** When you change code that already has callers, run the same ordinary and edge inputs through the old and new versions (`git show HEAD:<file>` or a scratch copy). Every difference must be one the user asked for. Undo the others, however sensible they look. In particular, don't start refusing, rounding or reformatting input that used to work: a stricter rule can block real files and people. Suggest it in the report instead.
-2. **Break it.** Test where breakage is quiet: parsers, branches, money, security, data writes, fixed bugs. Use hand-written expected values through the public API and mock only external layers. Then list the rules the change adds or alters, reading the request clause by clause: filters, boundaries, order, ties, defaults, formats and refusals. Break each one with `scripts/break_check.py` from the `verify` skill, or by hand in a scratch copy. Remove the rule rather than reverse it, and pick the breaks you expect to slip through. Reversing a sort always fails, while removing it passes when the test data was already in order. A missed break means the test is too weak. Fix the test and rerun. A break "caught" by a syntax or import error does not count.
+2. **Break it.** Test where breakage is quiet: parsers, branches, money, security, data writes, fixed bugs. Use hand-written expected values through the public API and mock only external layers. Then list the rules the change adds or alters from your plan: filters, boundaries, order, ties, defaults, formats, refusals and what shows or links when. A rule stuck in a page or template where no test reaches it belongs in a function that one can. In a scratch copy, remove one rule at a time, run the tests, read why they failed, and restore the file before the next. The `verify` skill has the steps. Start with the breaks you expect to slip through. A missed break means the test is too weak: fix it and break the rule again. A syntax or import error does not count as caught.
 3. **Review the diff** as the person who has to maintain it, and fix what you find:
-   - Which rule would someone have to change in two places? Search the repo for it once more.
+   - Reread your plan. Is every outcome delivered? Open each new file beside the one it looks most like: if swapping a few names turns one into the other, go back and share them.
+   - Which rule would someone still have to change in two places?
    - Which layer, type, option or guard has no use today? Remove it, unless it is the seam for a real family or protects a real input.
    - Which input worked before and fails now?
    - Which leftovers remain: debug logs, temp files, dead code, unused imports, stale docs?
@@ -85,7 +100,8 @@ Write it from the tool output, not from memory. For each claim, find the command
 
 Keep it under about 200 words, because a long report hides the line that matters. Lead with one or two sentences on the outcome, including anything the user asked for that is unmet or unsafe. Then only the sections that have items, in short bullets:
 
-- **Verified**: each outcome with the check that could have disproved it and what you saw. Give the break count, such as "9 of 9 rules caught".
+- **Shared**: for each new file, the existing file it looks most like and the piece both now use. If you have to write "mirrors" here, go back and share it before reporting.
+- **Verified**: each outcome with the check that could have disproved it and what you saw. Give the break count out of every rule in your plan, such as "7 of 9 rules caught", and name the rest under Unverified.
 - **Unverified**: everything else you would otherwise imply, including rules you did not break, steps you skipped and guesses about causes.
 - **Decisions**: calls and tradeoffs the user might want to reverse.
 - **Risks**, **Needs you**, **Blocked**: as they apply. Blocked means the environment stopped a check after you tried.
