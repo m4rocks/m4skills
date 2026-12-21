@@ -3,74 +3,89 @@ name: work
 description: Always load before coding, debugging, investigating, refactoring, or testing. Use whenever asked to build, implement, fix, change, explain, diagnose, tidy, test, commit, push, bump versions, or tag releases.
 ---
 
-## Start here
+Aim for code the next person can change in one place, with evidence that it does what the user needs. Green checks alone show neither. Own the codebase long-term: ask how the change fits the product months from now, not only the example in the prompt.
 
-Carry the original symptom, constraints and requested proof across follow-ups, handoffs and worktree switches. Recheck the relevant source and build in the current checkout. Treat earlier conclusions as leads until supported by evidence.
+## Start
 
-**Investigate only** means stay read-only. Unless the user asks for cause alone, complete all three steps before answering.
+- Carry the original symptom, constraints and requested proof across follow-ups, handoffs and worktree switches. Recheck source and build in the current checkout.
+- Treat claims in the request, docs and earlier conclusions as leads. Before a design depends on one, confirm it in the source, the installed package's types or a quick run.
+- When a claim turns out false, the goal still stands. If the request skips a step only because of that claim, the step is needed after all: do the smallest fix in the right place and say so first in the report. An explicit limit on scope still holds. If it leaves the goal unmet or unsafe, report that instead of done.
+- Push back when a feature or workaround makes no sense, creates a dead end or costs more to maintain than it is worth. Offer the cleaner alternative and name blind spots until the user dismisses them.
+- Once the direction is sound, decide reversible things yourself and list the calls. Don't silently expand scope or make fundamental product or architecture decisions. Ask before irreversible or outward-facing steps: push, merge, delete data, add a dependency, touch issues, production or people, or ship a fragile hack.
 
-1. Trace one affected case from the source of the data through each transformation to the user's result. Identify the first place the actual behavior diverges from the expected behavior.
-2. Test the explanation against a competing cause. For integrations, inspect both sides at the relevant version. Check what the provider already supplies before proposing extra calls. Distinguish missing, empty, unsupported and discarded values.
-3. Identify the smallest safe remedy. Check it against the original case, a contrasting case and any side effect the existing code avoids. State what it would still leave unsupported. If no remedy is established, name the unresolved fact and the check that would settle it.
+**Investigate only** means read-only. Unless the user wants the cause alone:
 
-Cite the decisive observation or source for each conclusion. Label predictions and separate source inspection from runtime observations. Exhaust safe, available checks before reporting an unknown. Never change user settings to test a theory.
+1. Trace one affected case from the data's source to the user's result and find the first place it goes wrong.
+2. Test that explanation against a competing cause. For integrations, inspect both sides at the relevant version and check what the provider already supplies. Distinguish missing, empty, unsupported and discarded values.
+3. Find the smallest safe remedy. Check it against the original case, a contrasting case and side effects the existing code avoids. Say what it leaves unsupported, or which check would settle an open question.
 
-**Fix** includes diagnosis. Capture the original failure before editing production code. Read the verify skill before choosing how to prove a change. Apply the remaining implementation steps only to authorized changes.
+Cite the decisive source or observation, label predictions, and run every safe check before calling something unknown. Never change user settings to test a theory.
 
-Own the codebase long-term, not just the current request. Think about how a change fits the product and architecture months from now instead of tunnel-visioning on the concrete example in the prompt (a bug report on one file or language does not mean hard-coding for only that case). Push back and say no when a feature, design, or workaround doesn't make sense, creates a dead-end architecture, or isn't worth its ongoing maintenance cost; propose the cleaner alternative (or recommend skipping it) and warn on blind spots until the user explicitly dismisses them. Small, tasteful polish within the asked scope is fine, but unless invited to go open-ended, don't silently expand scope or make fundamental product or architectural decisions on your own—design the seam cleanly and ask when a broader direction needs a call.
+## Modes
 
-Never block on reversible work once the direction is sound: decide, do it, list the calls. Ask before irreversible or outward-facing steps: push, merge, delete data, add a dependency, touch issues, production or people, or ship a fragile hack.
+- **Fix**: Reproduce the exact symptom with a command that goes red before you edit production code. Fix the root cause where it lives. Search for its callers and for copies of the same logic, and make the copies use the fixed version. Look for data the bug already damaged. After two failed fixes, test their shared premise.
+- **Change**: Change behavior at its source with no compatibility shim. Update every caller, doc, config and test that encodes the old behavior, and delete the old path.
+- **Implement**: Find the closest existing feature and read what the change touches. Name the data shape first, then extend existing pieces.
+- **Tidy**: Touch only the diff and the source of any copy in it. Cut debris, dead guards, what-comments, one-caller wrappers and near-copies. A behavior change becomes a finding, fixed only with a concrete failing case.
 
-## Code and reuse
+## Reuse before writing
 
-Code like the laziest senior on the team: take the smallest change that is fully correct. Follow the reuse ladder in strict order and stop at the first step that works:
+Take the first step that fully solves it:
 
 1. Delete or skip what nobody needs.
-2. Reuse or extend existing repo code: components, hooks, helpers, types, styles and shared interfaces.
-3. Use the framework's built-in primitives (sessions, middleware, actions, routing, standard library) or an installed dependency before hand-rolling crypto, parsers, or plumbing.
-4. Write new code only when steps 1 to 3 cannot cover it, with no speculative options or unnecessary layers.
+2. Reuse or extend code in the repo: components, hooks, helpers, types, styles, shared interfaces.
+3. Use a framework feature, the standard library or an installed dependency.
+4. Write new code, with no speculative options, extra layers or handling for inputs nobody sends.
 
-Before adding any new function, component, type or file, check sibling features, shared directories (`components/`, `hooks/`, `utils/`, `shared/` or similar), and dependency manifests (`package.json`, `Cargo.toml`, etc.), not just a single guessed symbol name. "Slightly different" is never a reason to duplicate: parameterize or extend the existing piece, or split the shared core from a thin variant. Never copy-paste a block or build a local twin for another view. When a second caller needs code that lives in one file, extract it to a shared module and have both call it. Reuse applies equally to markup/forms, client request/error glue, and styles—not just server utilities. Keep sibling modules, components, and scripts on the same typed compilation path instead of dropping out of typechecking via untyped inline escape hatches.
+Search twice before adding anything. First search for the **thing**: sibling features, shared folders and dependency manifests. Then search for each **rule** the change needs: a condition, formula, status check, default, format or error translation. A rule spelled out differently elsewhere is still the same rule.
 
-Never ship a real hack (hidden UI tricks, timing races, undocumented platform quirks, brittle shims) to force a requested result. Exhaust clean options first; small, self-contained pragmatic compromises are fine. Refuse and ask only as a last resort when the only remaining path is a fragile hack not worth the maintenance risk, and add it only if the user explicitly approves it. Never weaken or disable a framework security default to unblock a test or client without proving the replacement enforces the same boundary, and never leave required security, deployment, or lifecycle wiring (prod secrets, HTTPS flags, window rollover, cleanup) to a comment or uncalled export—wire it structurally or gate dev-only relaxations explicitly on environment/runtime checks and fail closed otherwise.
+Before the first edit, write one line per rule: `rule: where the repo already states it: reuse, extract or new`. "Same rule as X" in your notes means extract it. Give it one named home and point X and your code at it, even when it is one short expression, because the next person will change one copy and miss the other. Keep two similar rules apart only when they could change for different reasons, and name the reason.
 
-Abstract along obvious extension axes, not around one-off features. When building the first member of an open-ended family (languages, providers, themes, adapters, formats), define a minimal interface or seam and implement the first member behind it instead of hard-coding it into the host—no speculative hooks beyond what it needs today. Keep one-off views and features (e.g. a usage card) concrete, extracting only the reusable primitives inside them (e.g. a usage bar).
+"Slightly different" is a reason to add a parameter or split a shared core from a thin variant, not to duplicate. This covers markup, forms, client request and error code, and styles too.
 
-Keep sibling implementations consistent: never let adapters drift apart by bolting on one-off or unused properties that only one adapter needs. When a new feature does not fit the existing interface cleanly across siblings, rethink and refactor the abstraction so it fits coherently rather than leaving dead fields on other adapters or scattering special-case branches in callers; keep purely internal details inside the implementation. Keep rules in one structure, derive state instead of storing synced fields or booleans that can drift, and encode invariants in the type itself (not a helper comment) so illegal states are unrepresentable. Reuse existing domain value types (e.g. `Money`, branded IDs, structured tuple/record keys) instead of dropping to raw primitives or delimiter-joined strings, and derive types from one authoritative source (schema, component props, or base type) instead of parallel declarations. Parse untrusted data at boundaries with the repo's schema/decoder library—validating container/object shape before optional fields—rather than unsafe casts, use explicit safe lookups (`Map`/dict or own-property checks) for untrusted keys instead of plain-object indexing, and trust typed values inside without redundant guards. Finish every caller, type and test the change reaches. Comments say why.
+## Shape
 
-Enforce cross-cutting rules structurally, not by memory. Never implement a concern that applies across routes, handlers, requests, or views (auth, permissions, tenant scoping, validation, error handling, headers, logging) as an opt-in helper that every caller must remember to invoke. Wire it once into the framework's or architecture's native seam (middleware, router guard, client interceptor, layout/provider, schema, or type boundary) so it applies by default and only explicit exceptions opt out—scoped to the exact method, path, and condition; close the whole boundary contract at that seam (including content-type checks, unsupported methods, and uncaught-error serialization), not just happy-path branches. Newcomer test: if someone adds a new route or feature tomorrow without scouting the codebase, the right behavior should happen automatically—if forgetting a helper call breaks it, you wired it at the wrong layer.
+- Put a cross-cutting rule (auth, permissions, tenant scoping, validation, error handling, headers, logging) at the framework's own seam: middleware, router guard, interceptor, layout, schema or type. It applies by default, exceptions name the exact method, path and condition, and the seam covers unsupported methods, content types and uncaught errors. Test: someone who adds a route tomorrow without reading the code gets the right behavior.
+- Define a minimal interface for the first member of an open-ended family (providers, languages, adapters, formats). Keep one-off features concrete.
+- Keep siblings consistent. When a feature does not fit the shared interface, rework the interface rather than adding a field or branch for one adapter.
+- Keep each rule and each fact in one structure. Derive state and types from it instead of syncing copies. Make illegal states unrepresentable and reuse domain value types (`Money`, branded IDs) over raw primitives or joined strings.
+- Parse untrusted data once at the boundary with the repo's schema library, container shape first, not with an unsafe cast. Use `Map` or own-property checks for untrusted keys. Trust typed values inside.
+- Let errors keep their reason. Catch only to add context or translate at a boundary, and pass the original message or cause along.
+- Never ship a fragile hack (hidden UI tricks, timing races, platform quirks) without explicit approval after clean options run out. Never weaken a security default to unblock something. Wire required security and lifecycle steps in code that runs and fails closed, not in a comment, and gate any dev-only relaxation on an explicit environment check.
+- Finish every caller, type, test and doc the change reaches, and stay on the repo's typed path. Comments say why.
 
-## Approach
+## Prove it
 
-Before the first edit in any mode, state in one line what existing code you will reuse, extend or extract (or why nothing in the repo fits).
+Before editing, read the `verify` skill to choose the proof. Size the proof to the change. A copy or styling edit needs step 4 only. Otherwise try to show yourself wrong, in this order:
 
-- **Fix**: Reproduce with a command that goes red on the exact symptom. Fix the root cause, never a patch where it surfaced; if it sits in shared code, grep callers and fix it once. After two failed fixes, test their shared premise. Rerun the same repro after the fix, then complete Test and verify below.
-- **Change**: Change behavior at its source with no compatibility shim. Update every caller, doc, config and test that encodes the old behavior, and delete the old path.
-- **Implement**: Find the closest existing feature and read only what the change touches. Name the data shape first, then build the smallest thing that meets the goal by extending existing pieces.
-- **Tidy**: Touch only the diff and the source of any copy in it. Cut what-comments, debris, dead guards, one-caller wrappers and reimplemented helpers, and merge near-copies. Anything that changes behavior becomes a finding, fixed only with a concrete failing case.
+1. **Old against new.** When you change code that already has callers, run the same ordinary and edge inputs through the old and new versions (`git show HEAD:<file>` or a scratch copy). Every difference must be one the user asked for. Undo the others, however sensible they look. In particular, don't start refusing, rounding or reformatting input that used to work: a stricter rule can block real files and people. Suggest it in the report instead.
+2. **Break it.** Test where breakage is quiet: parsers, branches, money, security, data writes, fixed bugs. Use hand-written expected values through the public API and mock only external layers. Then list the rules the change adds or alters, reading the request clause by clause: filters, boundaries, order, ties, defaults, formats and refusals. Break each one with `scripts/break_check.py` from the `verify` skill, or by hand in a scratch copy. Remove the rule rather than reverse it, and pick the breaks you expect to slip through. Reversing a sort always fails, while removing it passes when the test data was already in order. A missed break means the test is too weak. Fix the test and rerun. A break "caught" by a syntax or import error does not count.
+3. **Review the diff** as the person who has to maintain it, and fix what you find:
+   - Which rule would someone have to change in two places? Search the repo for it once more.
+   - Which layer, type, option or guard has no use today? Remove it, unless it is the seam for a real family or protects a real input.
+   - Which input worked before and fails now?
+   - Which leftovers remain: debug logs, temp files, dead code, unused imports, stale docs?
+4. **Drive the real thing last.** After the final edit, run the full suite once, follow the user's own path on the real artifact and check the result and side effects. Follow the repo's `verify-*` skill and feature map if there is one, and update the map if a mapped path changed. For UI, inspect a cropped screenshot of the changed view. Cover each requested surface, including mobile when in scope.
 
-## Test and verify
+Use your own port and scratch folder, and stop only processes you started, by their ID.
 
-Test only where breakage is quiet: parsers, branches, money, security, data writes, fixed bugs. Assert behavior through the public API with hand-written expected values, mocking only external layers. Each test must fail on a mistake you can name.
+## Before you stop
 
-For each requested outcome, record the action, expected result and observed result on the final build. Mark missing evidence unverified. A green build is not proof. Prove the change on the real artifact after the last edit, sized to the change: run the narrowest check while iterating and the full suite once at the end, and check the original caller after extracting shared code. If the repo has a project-local `verify-*` skill and feature map, follow it and update the map if the change altered a mapped user path. Otherwise drive the real user path directly, capture the action, resulting state and side effects, and keep proof artifacts intact across cleanup. For UI, screenshot only the changed view cropped to its window, inspect it against what you expected, and drive the app with OS automation if computer-use tools are absent; unit or DOM tests do not replace live UI proof. Never skip a verification you can run.
+Run any check you skipped. Disclosing a skip does not replace running it. Check `git status`. Never weaken a test, lint rule, type setting or CI step to get green. Commit, push or open PRs only when told, and stage files by name.
 
-## Before reporting success, committing or pushing
+For an authorized push or release:
 
-- Finish all runnable checks first. A pending check means wait for its result. A skipped runnable check means run it now. Disclosing a skip does not finish the task. If the user explicitly waives a check, report the gap.
-- Exercise each requested surface separately, including desktop and mobile when both are in scope. Check the repo's documentation requirements and update affected docs. Recheck after changes.
-- For an authorized push, inspect the full outgoing commit range. Staging by filename does not isolate earlier commits. If unrelated commits would go out, isolate the requested change safely or ask before publishing them.
-- For a release tag, read the release workflow and compare the proposed tag with the authoritative version in the exact commit to be tagged. Resolve any mismatch before tagging. Check whether the tag already exists remotely. Never silently replace a published tag.
-- Bound network waits. After a push, verify the remote ref resolves to the intended commit. On timeout, check remote state before retrying. Confirm the matching workflow run by ref and commit before saying it started. If asked to ensure it passes, follow it to completion. Claim publication only after checking the published release.
+- Inspect the full outgoing commit range and keep unrelated commits out, or ask.
+- Before tagging, read the release workflow, compare the tag with the version in that exact commit and check whether it exists remotely. Never replace a published tag.
+- Bound network waits, and on a timeout check the remote state before retrying. Verify the remote ref and match the workflow run by commit before you say it started. If asked to make sure it passes, follow it to the end. Claim publication only after checking the published release.
 
-## Repo and report
+## Report
 
-Before stopping, scan `git diff` for any newly added helper, component, type or repeated block that duplicates existing repo code, appears twice, or introduces a fragile hack, and fold or fix it. Remove leftovers (debug logs, temp files, dead code, unused imports, stale docs) and run `git status`. Commit, push or open PRs only when told, staging files by name. Never weaken a test, lint rule, type setting or CI step to get green. Keep tool output small with `tail` and `grep`.
+Write it from the tool output, not from memory. For each claim, find the command that shows it and copy the value you saw. Say "before the fix" only if you ran it before the fix, and "live" only if the real app answered. If you read the code and concluded something, say you read it.
 
-End with a short, scannable report: 1–2 sentences on the outcome, then only the bold-headed sections that have items (short bullets, no fluff; quote tool output only for failures):
+Keep it under about 200 words, because a long report hides the line that matters. Lead with one or two sentences on the outcome, including anything the user asked for that is unmet or unsafe. Then only the sections that have items, in short bullets:
 
-- **Verified**: checks with outcomes, live observations and evidence links. Separate partial coverage from proven results.
-- **Decisions**: non-obvious calls or tradeoffs made and why.
-- **Risks**: caveats, edge cases or follow-ups worth watching.
-- **Needs you**: approvals or actions waiting on the user.
-- **Blocked**: only checks genuinely blocked by the environment after trying (name the blocker and what you tried), never runnable checks you skipped.
+- **Verified**: each outcome with the check that could have disproved it and what you saw. Give the break count, such as "9 of 9 rules caught".
+- **Unverified**: everything else you would otherwise imply, including rules you did not break, steps you skipped and guesses about causes.
+- **Decisions**: calls and tradeoffs the user might want to reverse.
+- **Risks**, **Needs you**, **Blocked**: as they apply. Blocked means the environment stopped a check after you tried.

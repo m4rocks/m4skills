@@ -8,11 +8,22 @@ A green build is not proof. Drive the real app on the real user path, capture th
 ## Verify a change
 
 1. Before testing, list each requested outcome and the observable result that would disprove it. Include the exact affected case, a control and any state that must stay unchanged.
-2. For bugs, observe the original symptom before the fix. Confirm the regression check ran and failed for that reason. A build error, zero matching tests or a timeout cannot establish the symptom. If already edited, use an isolated baseline when available. Never undo user work.
-3. After the last relevant edit, confirm the running artifact comes from the changed checkout. Repeat the same check and drive the original entry point. Compare protected state before and after. A fixture proves only the behavior exercised with that fixture.
-4. Report each outcome as **passed**, **failed** or **unverified** with the action, expected and actual result, and a command or evidence link. Wait for checks to finish. Retry failures through safe alternatives. For remaining gaps state what you tried and the exact obstacle. Never claim the whole fix works while a required outcome failed or lacks evidence.
+2. For bugs, observe the original symptom before the fix. Confirm the regression check ran and failed for that reason. A build error, zero matching tests or a timeout cannot establish the symptom. If you already edited, run the check against a scratch copy of the old code. Never undo user work.
+3. For new behavior, break each rule and confirm a check notices. `scripts/break_check.py`, next to this file, does it in a scratch copy and leaves the working tree alone:
+
+   ```bash
+   python3 <this skill>/scripts/break_check.py --test "npm test" <<'JSON'
+   [{"rule": "due today is not late", "file": "src/late.ts", "old": "days > 0", "new": "days >= 0"}]
+   JSON
+   ```
+
+   Give it one entry per rule, and remove the rule rather than reverse it. `MISSED` means the tests cannot see that rule. Read the reason beside each `CAUGHT`: a syntax or import error is a bad break, not a catch. When you changed code that already had callers, run ordinary and edge inputs through the old and new versions and account for every difference.
+4. After the last relevant edit, confirm the running artifact comes from the changed checkout. Repeat the same check and drive the original entry point. Compare protected state before and after. A fixture proves only the behavior exercised with that fixture.
+5. Report each outcome as **passed**, **failed** or **unverified** with the action, expected and actual result, and a command or evidence link. Wait for checks to finish. Retry failures through safe alternatives. For remaining gaps state what you tried and the exact obstacle. Never claim the whole fix works while a required outcome failed or lacks evidence.
 
 If the repo already has a project-local `verify-*` skill and feature map (under `.agents/skills/`, `.claude/skills/` or `.cursor/skills/`), read the map index and every feature file the change touches, run its doctor check, drive all listed entry points, capture evidence and run cleanup (confirming evidence survives). A proof that drives one convenient entry point is incomplete when the map lists others.
+
+Other agents may be running the same app. Use a free port and your own scratch folder, confirm the process answering is yours, and stop it by its ID, never by name. If something unexpected answers, report what you saw and don't guess whose it is.
 
 Without a project-local skill, prove directly on the real artifact: exercise the real user path (not internal setters or test-only endpoints), verify side effects (files written, rows inserted, network calls) alongside visible output, and verify what any dry-run or test mode actually skips rather than trusting its name. For UI, inspect a cropped screenshot or ARIA snapshot against what you expected, and use OS automation if computer-use tools are absent; unit or DOM tests do not replace live UI proof.
 
