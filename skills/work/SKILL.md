@@ -32,7 +32,7 @@ Cite the decisive source or observation, label predictions, and run every safe c
 
 When m4code MCP tools are available, use them as optional helpers. Prefer `architecture_map`, `architecture_lookup` and `lsp_*` before bulk reads or grepping, and use `run_check` for failure-focused build, lint and test output. Use `list_models` to choose a strong, fast or different-family model for `delegate`. Use the `delegate` family for bounded work:
 
-- For advice, a second opinion or breaking a loop, call `delegate` with `read_only: true` on a strong model, ideally from a different model family, then wait with `delegate_wait`.
+- For advice, a second opinion or breaking a loop, call `delegate` with `read_only: true` on a strong model, ideally from a different model family, then wait with `delegate_wait`. Among the strong models that qualify, pick one whose quota pool has headroom in `list_models`, and use one that is low or ahead of pace only if no other qualifies.
 - For scouting or bounded context gathering, call `delegate` with `read_only: true` on a fast model. State the exact output format and length cap in the prompt, then wait with `delegate_wait`.
 - For mechanical fix loops, call `delegate` with `read_only: false` on a fast model. Give it the failing command, diagnostics and affected files, then wait with `delegate_wait`. On retries, reuse the same worker ID with `delegate_send`.
 - Use `delegate_list` to see active workers and `delegate_stop` to cancel work you no longer need.
