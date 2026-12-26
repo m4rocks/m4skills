@@ -100,11 +100,7 @@ Use your own port and scratch folder, and stop only processes you started, by th
 
 Run any check you skipped. Disclosing a skip does not replace running it. Check `git status`. Never weaken a test, lint rule, type setting or CI step to get green. Commit, push or open PRs only when told, and stage files by name.
 
-<<<<<<< HEAD
 For an authorized push or release:
-=======
-End with a short, scannable report: 1 or 2 sentences on the outcome, then only the bold-headed sections that have items (short bullets, no fluff; quote tool output only for failures):
->>>>>>> dd8280c (Add orchestrate skill and optional m4code delegate hooks)
 
 - Inspect the full outgoing commit range and keep unrelated commits out, or ask.
 - Before tagging, read the release workflow, compare the tag with the version in that exact commit and check whether it exists remotely. Never replace a published tag.

@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Coordinate parallel subagents, split multi-area work, or combine fast workers with a strong reviewer.
+description: Use only when the user asks to orchestrate, delegate, fan out, parallelize or use subagents or workers. Never load it just because a task is large or has several parts.
 ---
 
 Use this when a task splits cleanly across independent areas, or when combining fast high-headroom workers with a strong reviewer saves time and quota. Works in any harness. When m4code MCP tools are available, use `list_models`, the `delegate` family (`delegate`, `delegate_list`, `delegate_send`, `delegate_wait`, `delegate_stop`), `run_check` and `ask_user` as optional helpers. Without them, use your agent's native subagent, question and shell tools.
