@@ -76,6 +76,7 @@ Changing X for this is part of the task, not extra scope or risk to avoid. A cop
 - Keep each rule and each fact in one structure. Derive state and types from it instead of syncing copies. Make illegal states unrepresentable and reuse domain value types (`Money`, branded IDs) over raw primitives or joined strings.
 - Parse untrusted data once at the boundary with the repo's schema library, container shape first, not with an unsafe cast. Use `Map` or own-property checks for untrusted keys. Trust typed values inside.
 - Let errors keep their reason. Catch only to add context or translate at a boundary, and pass the original message or cause along.
+- For stateful code, trace success, failure, cancellation and early returns. Identify who owns each resource, what keeps it alive and when it is released. Share cleanup logic when the obligations are identical.
 - Never ship a fragile hack (hidden UI tricks, timing races, platform quirks) without explicit approval after clean options run out. Never weaken a security default to unblock something. Wire required security and lifecycle steps in code that runs and fails closed, not in a comment, and gate any dev-only relaxation on an explicit environment check.
 - Finish every caller, type, test and doc the change reaches, and stay on the repo's typed path. Comments say why.
 

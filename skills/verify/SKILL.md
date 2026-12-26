@@ -8,6 +8,7 @@ A green build is not proof. Drive the real app on the real user path, capture th
 ## Verify a change
 
 1. Before testing, list each requested outcome and the observable result that would disprove it. Include the exact affected case, a control and any state that must stay unchanged.
+   When requirements interact, test a case where satisfying one could silently violate another. Exercise that combination through the public interface.
 2. For bugs, observe the original symptom before the fix. Confirm the regression check ran and failed for that reason. A build error, zero matching tests or a timeout cannot establish the symptom. If you already edited, run the check against a scratch copy of the old code. Never undo user work.
 3. For new behavior, break each rule by hand and confirm a check notices:
    1. Work in a scratch copy outside the repo, never in the user's working tree. Run the check there first and confirm it passes unbroken.

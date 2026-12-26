@@ -18,6 +18,7 @@ For advice, a second opinion or breaking a loop, call `delegate` with `read_only
 
 - Give every parallel worker strictly disjoint file paths, and list the paths sibling workers own so each worker ignores sibling edits in `git status` and never collides.
 - Reuse an idle worker for follow-ups in the same area (`delegate_send` when available, or your agent's resume tool) instead of starting a duplicate.
+- When returning failed work to a worker, give the smallest reproducing input, expected result, actual result and relevant constraint. Preserve passing behavior. After the repair, rerun the failing case and the surrounding regression suite.
 - Keep heavy full-suite runs and shared-port browser tests serial. Workers run narrow lint and tests on their own slice, and you run the unified suite once all workers finish.
 
 ## Worker briefs
