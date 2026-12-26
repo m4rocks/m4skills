@@ -16,6 +16,7 @@ Nobody is watching. Stay in the turn until done, without status messages.
 4. Babysit: after each push, wait with `gh pr checks <n> --watch >/dev/null 2>&1; gh pr checks <n>`. Read only comments newer than the push (bodies cut to 500 chars with `--jq`). Verify each bot finding against the code: fix real ones (proving each fix before pushing), reply with a reason to the rest, list extras as follow-ups, and rebase when behind.
 5. Read the gate in its own call. In full send, merge the repo's usual way in a call by itself. Never use `--admin` or another bypass; if the harness refuses the merge, stop as blocked and name the permission rule that would allow it.
 6. End with a short, scannable report leading with the PR link and merge commit (or in half send: ready, waiting on required human approval, or blocked with the exact blocker and what you tried), plus short bullets for any non-obvious **Decisions**, **Risks** or **Follow-ups** when present.
+7. In full send only, when m4code MCP tools are available, close the current session with `close_session` (find the id via `list_code_sessions`) after delivering the report. Without m4code, end the turn after the report.
 
 ## Gate
 
