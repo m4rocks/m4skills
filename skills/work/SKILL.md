@@ -28,6 +28,17 @@ Cite the decisive source or observation, label predictions, and run every safe c
 - **Implement**: Find the closest existing feature and read what the change touches. Name the data shape first, then extend existing pieces. "The same way X works" asks for X's code, not a copy of it.
 - **Tidy**: Touch only the diff and the source of any copy in it. Cut debris, dead guards, what-comments, one-caller wrappers and near-copies. A behavior change becomes a finding, fixed only with a concrete failing case.
 
+## Tools
+
+When m4code MCP tools are available, use them as optional helpers. Prefer `architecture_map`, `architecture_lookup` and `lsp_*` before bulk reads or grepping, and use `run_check` for failure-focused build, lint and test output. Use `list_models` to choose a strong, fast or different-family model for `delegate`. Use the `delegate` family for bounded work:
+
+- For advice, a second opinion or breaking a loop, call `delegate` with `read_only: true` on a strong model, ideally from a different model family, then wait with `delegate_wait`.
+- For scouting or bounded context gathering, call `delegate` with `read_only: true` on a fast model. State the exact output format and length cap in the prompt, then wait with `delegate_wait`.
+- For mechanical fix loops, call `delegate` with `read_only: false` on a fast model. Give it the failing command, diagnostics and affected files, then wait with `delegate_wait`. On retries, reuse the same worker ID with `delegate_send`.
+- Use `delegate_list` to see active workers and `delegate_stop` to cancel work you no longer need.
+
+Without m4code, use your agent's normal search, shell and subagent tools, and get a second opinion from a different model or a cold read-only subagent.
+
 ## Reuse before writing
 
 Take the first step that fully solves it:
@@ -88,7 +99,11 @@ Use your own port and scratch folder, and stop only processes you started, by th
 
 Run any check you skipped. Disclosing a skip does not replace running it. Check `git status`. Never weaken a test, lint rule, type setting or CI step to get green. Commit, push or open PRs only when told, and stage files by name.
 
+<<<<<<< HEAD
 For an authorized push or release:
+=======
+End with a short, scannable report: 1 or 2 sentences on the outcome, then only the bold-headed sections that have items (short bullets, no fluff; quote tool output only for failures):
+>>>>>>> dd8280c (Add orchestrate skill and optional m4code delegate hooks)
 
 - Inspect the full outgoing commit range and keep unrelated commits out, or ask.
 - Before tagging, read the release workflow, compare the tag with the version in that exact commit and check whether it exists remotely. Never replace a published tag.

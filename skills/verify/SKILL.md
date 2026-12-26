@@ -3,7 +3,7 @@ name: verify
 description: Use for every code fix or behavior change, requests for proof, or to build or audit a repo verification skill and feature map, or formally check a high-risk invariant.
 ---
 
-A green build is not proof. Drive the real app on the real user path, capture the action, resulting state and side effects, and keep proof artifacts intact across cleanup. Never weaken a journey, check or property to make it pass.
+A green build is not proof. Drive the real app on the real user path, capture the action, resulting state and side effects, and keep proof artifacts intact across cleanup. Never weaken a journey, check or property to make it pass. When m4code MCP tools are available, prefer `run_check` for build, lint and test runs and `delegate` with `read_only: true` for parallel read-only feature-map audits, then `delegate_wait` for each worker. Without m4code, use your agent's shell and subagent tools.
 
 ## Verify a change
 
@@ -46,7 +46,7 @@ Edit only the verification skill directory (`SKILL.md`, `features/` and its harn
 
 1. **Locate**: find the repo's `verify-*` skill (if several exist, ask which one; if none exists, create one first).
 2. **Index hygiene**: sync `features/README.md` with sibling files, fixing missing, extra, duplicate or dead entries.
-3. **Source wave**: launch parallel read-only subagents (one per feature file) to explain how each feature works from source, cite likely drift and return one concise live recipe. Sweep recent git churn for unmapped user-facing surfaces with concrete source paths.
+3. **Source wave**: launch parallel read-only workers (one per feature file). Use `delegate` with `read_only: true` and `delegate_wait` when m4code is available, otherwise native read-only subagents. Ask each worker to explain how its feature works from source, cite likely drift and return one concise live recipe. Sweep recent git churn for unmapped user-facing surfaces with concrete source paths.
 4. **Live pass** (required even when source looks clean): the coordinator drives every feature serially following the skill's Launch model while holding three invariants: (a) run Doctor before the first drive, on each fresh session and after any failure (reset or relaunch on wedged UI); (b) verify evidence survives every cleanup; (c) clean failed-iteration residue so nothing outlives its drive. Mark an unreachable feature `verified-unreachable` only with its concrete prerequisite and attempted route (an omitted prerequisite is drift).
 5. **Triage**: wrong or missing user-POV description is doc drift (fix the map); working behavior the harness cannot drive is a harness gap (fix and re-drive live); broken app behavior is a product regression (report it, never paper over it in docs).
 6. **Outcome**: report `clean`, `changed` (proven verification updates only; re-read every changed file, and commit or open a PR only when told) or `blocked` (exact blocker).

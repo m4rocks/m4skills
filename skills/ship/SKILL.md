@@ -21,4 +21,4 @@ Nobody is watching. Stay in the turn until done, without status messages.
 
 On the latest commit: proof covers the whole diff, required checks are green, bots are done with every finding answered, no review requests changes, and the branch is mergeable with no default-branch commit since the last green run touching its files. Check with `git fetch`, `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,reviewDecision` and `gh pr checks <n> --required`.
 
-If you cannot prove the change, cannot pass the gate, or would need a fragile hack as a last resort, finish everything else first, then ask through the question tool with the PR link and your recommendation first.
+If you cannot prove the change, cannot pass the gate, or would need a fragile hack as a last resort, finish everything else first, then ask through `ask_user` (when available) or your harness's question tool with the PR link and your recommendation first.
