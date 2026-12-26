@@ -3,9 +3,11 @@ name: review
 description: Review, sol loop or second opinion on a change.
 ---
 
-Skip for small local changes unless asked. Get one full review from a strong cold reviewer in a different model family than the author whenever another strong family is available, for example Claude reviewing Gemini, Mistral, DeepSeek or GPT, or GPT or Gemini reviewing Claude.
+Skip for small, low-risk changes unless asked. Get one full review from a strong cold reviewer in a different model family than the author whenever another strong family is available, for example Claude reviewing Gemini, Mistral, DeepSeek or GPT, or GPT or Gemini reviewing Claude.
 
-When m4code is available, call `list_models` to pick a strong model from another family, then call `delegate` with `read_only: true` and wait with `delegate_wait`. Among the strong models that qualify, pick one whose quota pool has headroom in `list_models`, and use one that is low or ahead of pace only if no other qualifies. Without m4code, use a native reviewer in another family if your agent exposes one, or a cold read-only subagent on another strong family. If no other family is available, use the strongest cold read-only reviewer and note the limitation.
+When m4code is available, call `list_models` to pick a strong model from another family, then call `delegate` with `read_only: true`. Call `delegate_wait` only when nothing else can happen without the report. Otherwise keep working, or end the turn if the task allows it, and the report arrives as a message. Without m4code, use a native reviewer in another family if your agent exposes one, or a cold read-only subagent on another strong family. If no other family is available, use the strongest cold read-only reviewer and note the limitation.
+
+Among the strong models from another family, prefer the quota pool furthest behind pace on its weekly or longer window, soonest reset first, because unused quota expires. Use a pool that is low, nearly full on its short window or ahead of pace only if no other model qualifies. Limits can differ between models in one agent. Read them from `list_models` with m4code, otherwise from whatever usage your agent shows. Run the reviewer at high effort or above where the model supports it.
 
 ## Reviewer brief
 

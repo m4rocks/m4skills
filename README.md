@@ -22,7 +22,7 @@ Or as a Claude Code plugin (prefixes skills with `m4:`):
 | Skill | Say | What it does |
 |---|---|---|
 | `work` | "fix", "make X do Y", "build", "tidy" | Handles coding end to end: strict reuse ladder that also covers repeated rules, fix/change/implement/tidy modes, old-against-new comparison, tests that must fail when a rule is removed, and a short report backed by command output. |
-| `verify` | "verify", "prove this works", "set up verification", "audit the feature map", "prove this invariant" | Proves changes against the real app and feature map, builds and audits project-local `verify-*` skills, and runs formal checks on high-risk invariants. Breaks each new rule in a scratch copy to find the ones your tests miss. |
+| `verify` | "verify", "prove this works", "set up verification", "audit the feature map", "prove this invariant" | Proves changes against the real app and feature map, builds and audits project-local `verify-*` skills, and runs formal checks on high-risk invariants. Breaks each risky rule in a scratch copy to find the ones your tests miss. |
 | `ship` | "full send", "half send", "let me review" | Branches, builds, verifies, reviews, opens the PR, babysits checks and bots, and merges once the gate passes (or stops ready to merge on half send). |
 | `pr` | "open a PR", "babysit" | Opens a problem-first PR with no model attribution, and watches checks and review bots without merging. |
 | `orchestrate` | "fan out", "run in parallel", "delegate", "orchestrate" | Splits multi-area work across disjoint parallel workers chosen by capability and quota, uses m4code's `delegate` family for bounded scouting and fix loops when present, then runs unified verification and a strong review from a different model family before committing. |

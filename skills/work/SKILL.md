@@ -30,14 +30,16 @@ Cite the decisive source or observation, label predictions, and run every safe c
 
 ## Tools
 
-When m4code MCP tools are available, use them as optional helpers. Prefer `architecture_map`, `architecture_lookup` and `lsp_*` before bulk reads or grepping, and use `run_check` for failure-focused build, lint and test output. Use `list_models` to choose a strong, fast or different-family model for `delegate`. Use the `delegate` family for bounded work:
+When m4code MCP tools are available, use them as optional helpers. Prefer `architecture_map`, `architecture_lookup` and `lsp_*` before bulk reads or grepping, and use `run_check` for failure-focused build, lint and test output. Use `list_models` to choose a strong, fast or different-family model for `delegate`. Call `delegate_wait` only when nothing else can happen without the report. Otherwise keep working, or end the turn if the task allows it, and the report arrives as a message. Use the `delegate` family for bounded work:
 
-- For advice, a second opinion or breaking a loop, call `delegate` with `read_only: true` on a strong model, ideally from a different model family, then wait with `delegate_wait`. Among the strong models that qualify, pick one whose quota pool has headroom in `list_models`, and use one that is low or ahead of pace only if no other qualifies.
-- For scouting or bounded context gathering, call `delegate` with `read_only: true` on a fast model. State the exact output format and length cap in the prompt, then wait with `delegate_wait`.
-- For mechanical fix loops, call `delegate` with `read_only: false` on a fast model. Give it the failing command, diagnostics and affected files, then wait with `delegate_wait`. On retries, reuse the same worker ID with `delegate_send`.
+- For advice, a second opinion or breaking a loop, call `delegate` with `read_only: true` on a strong model, ideally from a different model family.
+- For scouting or bounded context gathering, call `delegate` with `read_only: true` on a fast model. State the exact output format and length cap in the prompt.
+- For mechanical fix loops, call `delegate` with `read_only: false` on a fast model. Give it the failing command, diagnostics, affected files and a report length cap. On retries, reuse the same worker ID with `delegate_send`, unless its quota pool has run low.
 - Use `delegate_list` to see active workers and `delegate_stop` to cancel work you no longer need.
 
 Without m4code, use your agent's normal search, shell and subagent tools, and get a second opinion from a different model or a cold read-only subagent.
+
+With or without m4code, do a job yourself when briefing it would take longer. Among the models good enough for the job, prefer the quota pool furthest behind pace on its weekly or longer window, soonest reset first, because unused quota expires. Use a pool that is low, nearly full on its short window or ahead of pace only if no other model qualifies. Limits can differ between models in one agent. Read them from `list_models` with m4code, otherwise from whatever usage your agent shows. Where effort is adjustable, use low for scouting and mechanical fixes and high or above for advice.
 
 ## Reuse before writing
 
@@ -85,7 +87,7 @@ Changing X for this is part of the task, not extra scope or risk to avoid. A cop
 Before editing, read the `verify` skill to choose the proof. Size the proof to the change. A copy or styling edit needs step 4 only. Otherwise try to show yourself wrong, in this order:
 
 1. **Old against new.** When you change code that already has callers, run the same ordinary and edge inputs through the old and new versions (`git show HEAD:<file>` or a scratch copy). Every difference must be one the user asked for. Undo the others, however sensible they look. In particular, don't start refusing, rounding or reformatting input that used to work: a stricter rule can block real files and people. Suggest it in the report instead.
-2. **Break it.** Test where breakage is quiet: parsers, branches, money, security, data writes, fixed bugs. Use hand-written expected values through the public API and mock only external layers. Then list the rules the change adds or alters from your plan: filters, boundaries, order, ties, defaults, formats, refusals and what shows or links when. A rule stuck in a page or template where no test reaches it belongs in a function that one can. In a scratch copy, remove one rule at a time, run the tests, read why they failed, and restore the file before the next. The `verify` skill has the steps. Start with the breaks you expect to slip through. A missed break means the test is too weak: fix it and break the rule again. A syntax or import error does not count as caught.
+2. **Break it.** Test where breakage is quiet: parsers, branches, money, security, data writes, fixed bugs. Use hand-written expected values through the public API and mock only external layers. A rule stuck in a page or template where no test reaches it belongs in a function that one can. Then break the risky rules by hand, following the `verify` skill.
 3. **Review the diff** as the person who has to maintain it, and fix what you find:
    - Reread your plan. Is every outcome delivered? Open each new file beside the one it looks most like: if swapping a few names turns one into the other, go back and share them.
    - Which rule would someone still have to change in two places?
@@ -113,7 +115,7 @@ Write it from the tool output, not from memory. For each claim, find the command
 Keep it under about 200 words, because a long report hides the line that matters. Lead with one or two sentences on the outcome, including anything the user asked for that is unmet or unsafe. Then only the sections that have items, in short bullets:
 
 - **Shared**: for each new file, the existing file it looks most like and the piece both now use. If you have to write "mirrors" here, go back and share it before reporting.
-- **Verified**: each outcome with the check that could have disproved it and what you saw. Give the break count out of every rule in your plan, such as "7 of 9 rules caught", and name the rest under Unverified.
-- **Unverified**: everything else you would otherwise imply, including rules you did not break, steps you skipped and guesses about causes.
+- **Verified**: each outcome with the check that could have disproved it and what you saw. Give the break count out of the risky rules, such as "7 of 9 rules caught", and name the missed ones under Unverified.
+- **Unverified**: everything else you would otherwise imply, including risky rules you did not break, steps you skipped and guesses about causes.
 - **Decisions**: calls and tradeoffs the user might want to reverse.
 - **Risks**, **Needs you**, **Blocked**: as they apply. Blocked means the environment stopped a check after you tried.
