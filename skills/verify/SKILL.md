@@ -12,11 +12,11 @@ A green build is not proof. Use the real app the way the user would, and look at
 3. **Keep test runs narrow while you work.** Run only the tests your change touches. Run the full suite once, after the last edit. If a PR follows, CI is the full run. Never rerun a green check on unchanged code.
 4. **When existing callers are affected**, run the same ordinary and edge inputs through the old and new versions. Every difference must be one the user asked for.
 5. **Use the real thing after the last edit.** Confirm the running app is built from your checkout, then follow the user's path and check the side effects: files, rows, requests. If the repo has a `verify-*` skill (in `.agents/skills/`, `.claude/skills/` or `.cursor/skills/`), follow it and drive every entry point its feature map lists for this change. Update the map if a path changed.
-6. **For UI, take screenshots.** Look at them yourself, then show them in the final message and in the PR. Cover desktop and phone when both are affected. A visible change without a screenshot isn't done.
+6. **For UI, take screenshots.** Inspect them and include them in the PR when applicable. Show them in the final message if retained. Cover desktop and phone when both are affected. A visible change without a screenshot isn't done.
 
 If one way of checking fails, try another before you call something unverified. Then say what you tried and what stopped you. A test on fake data or a stand-in proves only that case, so say when you used one.
 
-Use your own port and scratch folder. Check that the process answering is yours, and stop it by its ID, never by name. In m4code, `run_check` keeps build, lint and test output short.
+Use your own port and scratch folder. Track every temporary output path, including copies outside the repository. Keep evidence for review until full send or wrap up, then follow "Session cleanup" in `ship`. Check that the process answering is yours, and stop it by its ID, never by name. In m4code, `run_check` keeps build, lint and test output short.
 
 ### Break the costly rules
 
@@ -32,10 +32,10 @@ Write it for an agent that opens it cold, in the middle of a task.
    - **Doctor**: one read-only check that the process, version, port and sign-in are right. Run it before the first drive and after any failure.
    - **Drive**: stable handles such as roles, names, data attributes and routes, never coordinates.
    - **Evidence**: where proof is saved and what counts as proof.
-   - **Cleanup**: stop only what you started, and never delete evidence.
+   - **Cleanup**: stop only what you started. Keep evidence until `ship` runs session cleanup.
    - **Helpers**: each shipped script with its exact command.
 3. Write `features/README.md` (setup, conventions, links) and one file for each of the top 3 to 5 features, with the headings `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>` and `Gotchas`.
-4. Prove it: launch, doctor, drive one feature, save evidence, clean up, and confirm the evidence is still there.
+4. Prove it: launch, doctor, drive one feature, save evidence, stop the app and confirm the evidence is available for review.
 
 ## Audit a verification skill
 

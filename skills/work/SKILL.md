@@ -87,7 +87,7 @@ If a fix fails twice, test the assumption both attempts share. For advice, ask a
 The final message has at most about 100 words, in this order:
 
 1. One or two sentences: what works now, or what is missing. Add the commit or PR link.
-2. Screenshots, for UI changes.
+2. Screenshots for UI changes, or a summary of what you saw if `ship` removed them.
 3. One line of proof for everything that passed. Don't list or tabulate passing checks, compared inputs or broken rules.
 4. Bullets only for what the user must decide or know: decisions, risks, and anything you did not verify. Leave this out when there is nothing.
 
