@@ -1,18 +1,31 @@
 ---
 name: review
-description: Review, sol loop or second opinion on a change.
+description: Get a code review from another model. Use for "review this", "second opinion", "sol loop", "have neon / opus / sonnet look at it" or "look for bugs", and for the review step of full send and half send.
 ---
 
-Skip for small, low-risk changes unless asked. Get one full review from a strong cold reviewer in a different model family than the author whenever another strong family is available, for example Claude reviewing Gemini, Mistral, DeepSeek or GPT, or GPT or Gemini reviewing Claude.
+Run one round with one strong reviewer that starts cold. More rounds only if the user asks.
 
-When m4code is available, call `list_models` to pick a strong model from another family, then call `delegate` with `read_only: true`. Call `delegate_wait` only when nothing else can happen without the report. Otherwise keep working, or end the turn if the task allows it, and the report arrives as a message. Without m4code, use a native reviewer in another family if your agent exposes one, or a cold read-only subagent on another strong family. If no other family is available, use the strongest cold read-only reviewer and note the limitation.
+## Pick the reviewer
 
-Among the strong models from another family, prefer the quota pool furthest behind pace on its weekly or longer window, soonest reset first, because unused quota expires. Use a pool that is low, nearly full on its short window or ahead of pace only if no other model qualifies. Limits can differ between models in one agent. Read them from `list_models` with m4code, otherwise from whatever usage your agent shows. Run the reviewer at high effort or above where the model supports it.
+1. If the user named a model, use it.
+2. Otherwise pick a strong model from a different family than the one that wrote the code. Among those, take the quota pool furthest behind its weekly pace, and avoid pools that are low, nearly full on the short window or ahead of pace.
+3. If no other family is available, use the strongest model you have and say so.
 
-## Reviewer brief
+In m4code, `list_models` shows models and quota. Start the reviewer with `delegate`, `read_only: true` and high effort. If an agent refuses read-only (Mistral Vibe does), pick another, or if the user named it, start it without that flag and tell it to change nothing. Outside m4code, use your agent's read-only subagent. Keep working while it runs, and call `delegate_wait` only when nothing else is left.
 
-Brief the reviewer with the repo path, base commit, goal, out-of-scope items and check results. On some agents, such as OpenCode and Antigravity, read-only reviewers cannot run shell commands like `git diff`, and prompts have length limits. Write the diff, or a changed-file summary plus the diff, to a temporary file inside the workspace or a scratch directory, or pass it cleanly when it fits. Tell the reviewer to read that file and inspect the codebase read-only. Delete the temporary file afterward. Treat a missing verdict or any uncovered file as an incomplete review, and rerun or cover the gap.
+## Brief it
 
-Ask for bugs, fragile hacks, weakened framework security defaults or comment-only and uncalled security and lifecycle wiring, hand-rolled code that duplicates an existing repo helper, component, domain value type, framework built-in, or installed dependency, copy-pasted blocks within the diff (including forms, client fetch and error glue, and styles), a business rule restated somewhere the repo already defines it even when worded differently, inputs that worked before and now fail, tests that stay green when the rule they name is removed, catches that discard the reason, hard-coding the first member of an extensible domain into its host or over-abstracting a one-off feature, changes that bypass a shared interface or let sibling adapters or scripts drift (including dropping out of typechecking), stored synced state that can drift, parallel type declarations, delimiter-joined composite keys, unsafe casts, decoders missing container-shape checks before optional fields, untrusted plain-object key lookups, and cross-cutting rules wired as opt-in helpers, over-broad public opt-outs, or incomplete boundary contracts (content-type, unsupported methods, uncaught errors) instead of complete default-on middleware, interceptors, or boundary wrappers. Require each finding at file:line labeled `blocker`, `should` or `nit`. Fragile hacks and weakened security defaults are `blocker`; reuse violations are `should` or `blocker`, never `nit`.
+Some read-only reviewers can't run `git diff`, so write the diff to a temp file in the workspace and delete it afterward. Send the repo path, base commit, goal, what is out of scope, check results and the path to the diff. Then ask for:
 
-Verify each finding, fix with the smallest change, rebut with evidence and list extras as follow-ups.
+- **Bugs**: input that worked before and now fails, missed cancel or error paths, races, catches that drop the reason.
+- **Security**: weakened defaults, unsafe casts, unparsed input, and rules a new route has to remember to call or that leave out methods, content types or uncaught errors.
+- **Duplication**: code or rules the repo, framework or a dependency already has, even when worded differently, and blocks copied within the diff.
+- **Shape**: changes that bypass a shared interface, one member of a growing family hard-coded into its host, one-off features made abstract, and stored state or types that can drift.
+- **Tests** that stay green when the rule they name is removed.
+- **Fragile hacks.**
+
+Each finding needs `file:line` and a label: `blocker`, `should` or `nit`. Hacks and weakened security are always `blocker`. Duplication is at least `should`.
+
+## Act on it
+
+If the verdict is missing or a file wasn't covered, get that part reviewed. Check each finding against the code. Fix the real ones with the smallest change, answer the wrong ones with evidence, and list extras as follow-ups. If the user asked only for a review, report the findings and don't edit.

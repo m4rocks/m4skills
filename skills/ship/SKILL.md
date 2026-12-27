@@ -1,25 +1,61 @@
 ---
 name: ship
-description: Full send, half send, full stop, let me review, don't merge, or explicit autonomous merge.
+description: Load every time the user says "full send", "half send", "commit and push", "push it", "push to main", "merge it", "wrap up", "sweep", "clean up branches / worktrees", "let me review", "full stop" or "don't merge", even mid-session with other skills already loaded. Takes work to a ready PR, a merged PR or main, and wraps up a session.
 ---
 
-Nobody is watching. Stay in the turn until done, without status messages.
+Pick the mode from the user's latest words:
 
-- **Full send** (default): Take the work to a merged PR. Grants commits, pushing this branch, opening its PR, `--force-with-lease` after a rebase, merging once the gate passes, and any test method the proof needs, even where AGENTS.md says to ask first.
-- **Half send** (`half send`, `full stop`, `let me review`, `don't merge`): Run the same loop, but stop with the PR ready to merge. Never merge, enable auto-merge, enter a merge queue or push to the default branch; turn off auto-merge or a queue already on, and check again before the last push.
+| The user says | Mode | Finished when |
+|---|---|---|
+| "full send", "merge it" | **Full send** | the PR is merged, leftovers are gone, the session is closed |
+| "half send", "full stop", "let me review", "don't merge", "commit and push", "push it" | **Half send** | the PR is ready to merge but not merged, temp files are gone, the session stays open |
+| "push / commit / merge to main", "straight to main" | **Main** | the commit is on the remote main branch |
+| "wrap up" | **Wrap up** | everything is pushed, leftovers are gone, the session is closed |
+| "sweep", "clean up all branches / worktrees" | **Sweep** | merged leftovers across the repo are gone, the user has a list of the rest |
 
-## Loop
+"Commit" alone means commit and stop. "Wrap up" can follow another mode ("half send and wrap up"): finish that mode first. "Tell it to wrap up" is about another agent, not this session. Full send always goes through a PR, however small the change. The user's words override any step, such as "no review", "don't wait for CI" or "have neon review it".
 
-1. Branch, follow the `work` skill, and prove the change on the real artifact after the last edit (using the repo's `verify-*` skill and feature map if one exists).
-2. Review with `review`, which skips small, low-risk changes. Also skip a pure bug fix whose repro went red to green. A blocker or should still disputed after your rebuttal means no merge.
-3. Open the PR ready (not draft) with a repo-style title saying why it matters, a plain-prose body (problem, fix, one line on how you proved it, risk), and no model attribution.
-4. Babysit: after each push, wait with `gh pr checks <n> --watch >/dev/null 2>&1; gh pr checks <n>`. Read only comments newer than the push (bodies cut to 500 chars with `--jq`). Verify each bot finding against the code: fix real ones (proving each fix before pushing), reply with a reason to the rest, list extras as follow-ups, and rebase when behind.
-5. Read the gate in its own call. In full send, merge the repo's usual way in a call by itself. Never use `--admin` or another bypass; if the harness refuses the merge, stop as blocked and name the permission rule that would allow it.
-6. End with a short, scannable report leading with the PR link and merge commit (or in half send: ready, waiting on required human approval, or blocked with the exact blocker and what you tried), plus short bullets for any non-obvious **Decisions**, **Risks** or **Follow-ups** when present.
-7. In full send only, when m4code MCP tools are available, close the current session with `close_session` (find the id via `list_code_sessions`) after delivering the report. Without m4code, end the turn after the report.
+The mode is your permission to commit, push this branch, open its PR and use `--force-with-lease` after a rebase. Full send also lets you merge. Only full send and wrap up close the session, unless the user asks. Don't stop to ask or hand the work back until the mode is finished or blocked.
 
-## Gate
+## Full send and half send
 
-On the latest commit: proof covers the whole diff, required checks are green, bots are done with every finding answered, no review requests changes, and the branch is mergeable with no default-branch commit since the last green run touching its files. Check with `git fetch`, `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,reviewDecision` and `gh pr checks <n> --required`.
+1. **Finish and prove the change** with `work` and `verify`. Keep local tests narrow, because CI runs the full suite.
+2. **Get one review round** with the `review` skill, unless this change already had one. Fix real findings and prove the fixes yourself. Don't start a second round.
+3. **Open the PR**, or update the one this branch has. Branch first if you're on the default branch, and stage only your files by name. Open it ready, not draft. The title follows the repo's style and says why it matters. The body is plain prose: the problem, the fix, how you proved it, screenshots of UI changes, and risk. No AI attribution.
+4. **Babysit it.** After each push run `gh pr checks <n> --watch >/dev/null 2>&1; gh pr checks <n>`. Read only comments newer than the push. Check each bot finding against the code, fix the real ones and answer the rest. Rebase when behind.
+5. **Check the gate** on the latest commit: required checks are green, findings are answered, no review requests changes, and the PR is mergeable. Use `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,reviewDecision` and `gh pr checks <n> --required`.
+6. **Full send: merge** the repo's usual way, in a call of its own, then confirm it merged. Never use `--admin` or another bypass. **Half send: never merge**, turn on auto-merge or join a merge queue.
+7. **Clean up what you made**: processes, temp files and scratch copies. After a merge, also delete this work's branch, local and remote, and its worktree. Never remove uncommitted work or another session's files.
+8. **Report.** Full send closes the session first, as described below. Half send leaves it open for the user's verdict.
 
-If you cannot prove the change, cannot pass the gate, or would need a fragile hack as a last resort, finish everything else first, then ask through `ask_user` (when available) or your harness's question tool with the PR link and your recommendation first.
+## Main
+
+Stage only your files by name and commit. Fetch, rebase, run the full suite once, push, and confirm the remote has your commit. If main has moved and someone else's uncommitted changes block the rebase, do it from a temporary worktree and leave their files alone. If the work already has a PR, merge that instead. No new PR and no review. Clean up temp files and leave the session open.
+
+## Wrap up
+
+1. Commit what is left of this session's work, only your files by name, and push the branch you're on. If it has a PR, that updates it. Don't open a PR, start a review, wait for CI or merge. If there is nothing to commit or push, go on.
+2. Delete what this session made: processes, temp files, scratch folders and build output. Remove its worktree once everything in it is pushed, and its branch only if it is merged.
+3. Run `git status` and confirm the remote has your commit. Leave other people's changes alone and mention them.
+4. Close the session, then report. If the push failed or work would be lost, leave the session open and say why.
+
+## Sweep
+
+This covers the whole repo, not only this session. "Clean up leftovers" after other work means only what this session made.
+
+1. Run `git fetch --prune`. List worktrees, local and remote branches, stashes, and build or temp folders with their sizes.
+2. A branch is merged if `git branch --merged` on the default branch lists it, or if its PR is merged and the branch has no commits after the PR's last one (`gh pr list --state merged --head <branch> --json number,headRefOid`). Squash merges only show up the second way.
+3. Delete merged branches, local and remote, and their worktrees. Remove a worktree only if `git status` in it is clean and no open session or running process uses it (`list_code_sessions` in m4code). Never use `--force`, except `git branch -D` for a branch you proved merged by its PR.
+4. Never touch the default branch, the branch you're on, release branches or branches with an open PR.
+5. Ask about everything else in one question: unmerged branches with their last commit, worktrees with changes, stashes, and build folders with the space they'd free. In auto, leave them and list them.
+6. Report what you deleted and what is left. Leave the session open.
+
+## Close, then report
+
+In m4code, full send and wrap up count as the user asking to close this session. Find its id with `list_code_sessions` (marked "this session") and call `close_session` **before** you write the report. The session closes when your turn ends, so the report still arrives. If you write the report first, the turn ends and the session stays open. Without m4code, skip this.
+
+Make the report your last message, in about 100 words: the PR link and merge commit (or "ready to merge"), screenshots of UI changes, one line of proof, then bullets only for decisions, risks and anything unverified. Don't list passing checks.
+
+## Blocked
+
+If you can't prove the change, pass the gate or avoid a fragile hack, finish everything else first. Leave the session open and ask with `ask_user` or your agent's question tool. Give the PR link, the exact blocker and your recommendation.

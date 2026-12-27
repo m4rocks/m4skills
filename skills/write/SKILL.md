@@ -1,6 +1,6 @@
 ---
 name: write
-description: Prose for docs, README, PRs, messages, or 'unslop'/'de-AI'/'humanize'. Not code/chat.
+description: Write or edit prose for people - docs, README, AGENTS.md, PR text, issues, messages - or "unslop", "de-AI", "humanize". Not for code or chat replies.
 ---
 
 Write it once, avoiding the patterns below; when the user hands you text, edit that. Keep the meaning and tone, and add nothing the source didn't say. Where a rule wants a mechanism or number you don't have, cut the sentence.

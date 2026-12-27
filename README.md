@@ -21,14 +21,14 @@ Or as a Claude Code plugin (prefixes skills with `m4:`):
 
 | Skill | Say | What it does |
 |---|---|---|
-| `work` | "fix", "make X do Y", "build", "tidy" | Handles coding end to end: strict reuse ladder that also covers repeated rules, fix/change/implement/tidy modes, old-against-new comparison, tests that must fail when a rule is removed, and a short report backed by command output. |
-| `verify` | "verify", "prove this works", "set up verification", "audit the feature map", "prove this invariant" | Proves changes against the real app and feature map, builds and audits project-local `verify-*` skills, and runs formal checks on high-risk invariants. Breaks each risky rule in a scratch copy to find the ones your tests miss. |
-| `ship` | "full send", "half send", "let me review" | Branches, builds, verifies, reviews, opens the PR, babysits checks and bots, and merges once the gate passes (or stops ready to merge on half send). |
-| `pr` | "open a PR", "babysit" | Opens a problem-first PR with no model attribution, and watches checks and review bots without merging. |
-| `orchestrate` | "fan out", "run in parallel", "delegate", "orchestrate" | Splits multi-area work across disjoint parallel workers chosen by capability and quota, uses m4code's `delegate` family for bounded scouting and fix loops when present, then runs unified verification and a strong review from a different model family before committing. |
-| `review` | "review", "sol loop" | Has a strong cold reviewer from a different model family inspect the diff in one full round, using m4code's `delegate` with `read_only: true` and a temporary diff file when needed, or a native cross-family reviewer otherwise. |
-| `write` | docs, PR text, messages, "unslop" | Strips AI patterns from prose. |
-| `harden` | "again", "stop doing X" | Turns a repeated mistake into a check that fails on it. |
+| `work` | "fix", "make X do Y", "build", "any idea why", "tidy", "release", "go auto" | Handles coding end to end: picks a mode, reuses before writing, names the shared piece before adding a file, runs releases, and ends with a short report. "Investigate" edits nothing and ends with a proven cause and a fix to approve. "Go auto" asks nothing and lists its choices at the end. |
+| `verify` | "prove it", "screenshots", "set up verification", "audit the feature map" | Proves changes in the real app, with screenshots for UI. Breaks rules on purpose only for money, security, data writes and parsers. Also builds and audits a repo's `verify-*` skill and runs formal checks. |
+| `ship` | "full send", "half send", "commit and push", "merge it", "push to main", "wrap up", "sweep" | Full send ends with a merged PR. Half send and "commit and push" end with a PR ready to merge. Both get one review. "Push to main" skips the PR and the review. "Wrap up" commits, pushes, deletes leftovers and closes the m4code session, which full send also does. "Sweep" deletes merged branches and worktrees across the repo and asks about the rest. |
+| `pr` | "open a PR", "babysit" | Opens a problem-first PR with no model attribution, or watches checks and review bots without merging. |
+| `orchestrate` | "use subagents", "dispatch sonnet", "use deepseeks for this" | Splits work across workers with separate files, picks models by capability and quota, then checks and reviews the combined result. |
+| `review` | "review", "have neon look at it", "sol loop" | One round by a strong cold reviewer from a different model family, or by the model you name. |
+| `write` | docs, AGENTS.md, PR text, "unslop" | Strips AI patterns from prose. |
+| `harden` | "again", "stop doing X", "never again" | Turns a repeated mistake into a check that fails on it. |
 
 ## Credits
 
