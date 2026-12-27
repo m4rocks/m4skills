@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Load every time the user says "full send", "half send", "commit and push", "push it", "push to main", "merge it", "wrap up", "sweep", "clean up branches / worktrees", "let me review", "full stop" or "don't merge", even mid-session with other skills already loaded. Takes work to a ready PR, a merged PR or main, and wraps up a session.
+description: Load every time the user says "full send", "half send", "commit and push", "push it", "push to main", "merge it", "wrap up", "sweep", "clean up branches / worktrees", "let me review", "full stop" or "don't merge", even mid-session with other skills already loaded. Pushes the current branch, takes work to a ready or merged PR, updates main, and wraps up a session.
 ---
 
 Pick the mode from the user's latest words:
@@ -8,14 +8,15 @@ Pick the mode from the user's latest words:
 | The user says | Mode | Finished when |
 |---|---|---|
 | "full send", "merge it" | **Full send** | the PR is merged, leftovers are gone, the session is closed |
-| "half send", "full stop", "let me review", "don't merge", "commit and push", "push it" | **Half send** | the PR is ready to merge but not merged, temp files are gone, the session stays open |
-| "push / commit / merge to main", "straight to main" | **Main** | the commit is on the remote main branch |
+| "half send", "full stop", "let me review", "don't merge" | **Half send** | the PR is ready to merge but not merged, temp files are gone, the session stays open |
+| "commit and push", "push it" | **Push** | the remote has the commit on the current worktree's branch and the session stays open |
+| "push to main", "commit and push to main", "commit to main", "merge to main", "straight to main" | **Main** | the commit is on the remote main branch |
 | "wrap up" | **Wrap up** | everything is pushed, leftovers are gone, the session is closed |
 | "sweep", "clean up all branches / worktrees" | **Sweep** | merged leftovers across the repo are gone, the user has a list of the rest |
 
 "Commit" alone means commit and stop. "Wrap up" can follow another mode ("half send and wrap up"): finish that mode first. "Tell it to wrap up" is about another agent, not this session. Full send always goes through a PR, however small the change. The user's words override any step, such as "no review", "don't wait for CI" or "have neon review it".
 
-The mode is your permission to commit, push this branch, open its PR and use `--force-with-lease` after a rebase. Full send also lets you merge. Only full send and wrap up close the session, unless the user asks. Don't stop to ask or hand the work back until the mode is finished or blocked.
+Full send and half send give you permission to commit, push this branch, open its PR and use `--force-with-lease` after a rebase. Full send also lets you merge. Only full send and wrap up close the session, unless the user asks. Don't stop to ask or hand the work back until the mode is finished or blocked.
 
 ## Full send and half send
 
@@ -28,9 +29,13 @@ The mode is your permission to commit, push this branch, open its PR and use `--
 7. **Clean up what you made**: processes, temp files and scratch copies. After a merge, also delete this work's branch, local and remote, and its worktree. Never remove uncommitted work or another session's files.
 8. **Report.** Full send closes the session first, as described below. Half send leaves it open for the user's verdict.
 
+## Push
+
+Stay in the requested worktree, defaulting to the current one. Check its branch and remote before committing. If HEAD is detached or the destination is ambiguous, ask where to push. Stage only your files by name, commit, run the relevant checks and push to the same branch name on the remote. Set the upstream if missing. Confirm the remote branch has your commit. Do not open or merge a PR, create a local branch, switch branches or force-push.
+
 ## Main
 
-Stage only your files by name and commit. Fetch, rebase, run the full suite once, push, and confirm the remote has your commit. If main has moved and someone else's uncommitted changes block the rebase, do it from a temporary worktree and leave their files alone. If the work already has a PR, merge that instead. No new PR and no review. Clean up temp files and leave the session open.
+Stage only your files by name and commit. Fetch, rebase, run the full suite once, push, and confirm the remote has your commit. If main has moved and someone else's uncommitted changes block the rebase, do it from a temporary worktree and leave their files alone. Merge an existing PR only if the user asked to merge. No new PR and no review. Clean up temp files and leave the session open.
 
 ## Wrap up
 
