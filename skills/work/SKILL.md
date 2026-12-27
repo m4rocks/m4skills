@@ -69,6 +69,8 @@ If the shared piece doesn't exist, make it first: move the common part out of th
 
 ## Before you finish
 
+If you changed approach, reread your whole diff against the original request. Remove what only the earlier approach needed and simplify what remains. Check for unintended effects beyond the request, especially in shared code.
+
 Prove it with `verify`, then read your diff as its next maintainer. Look for a rule that lives in two places, a layer or option nobody uses, input that worked before and fails now, and leftovers such as debug logs, temp files, dead code and stale docs.
 
 If a fix fails twice, test the assumption both attempts share. For advice, ask a strong model from another family, read-only (`delegate` in m4code).
