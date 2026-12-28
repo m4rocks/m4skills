@@ -20,6 +20,8 @@ Choose the simplest reliable solution you'd want to maintain six months from now
 
 Load `verify` too before the first edit of any code change. When the user says to push, merge or send it, load `ship`.
 
+Before implementation, add each verification and cleanup step required by the applicable skills to your task plan. Keep each step pending until you have evidence it's complete.
+
 ## Decide and keep going
 
 - Work until every part of the request is done or truly blocked. A test you started is not a result, and a plan is not a finish. Carry the original request across follow-ups, compaction and handoffs.
