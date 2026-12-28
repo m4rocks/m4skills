@@ -14,7 +14,7 @@ Pick the mode from the user's latest words:
 | "wrap up" | **Wrap up** | everything is pushed, leftovers are gone, the session is closed |
 | "sweep", "clean up all branches / worktrees" | **Sweep** | merged leftovers across the repo are gone, the user has a list of the rest |
 
-"Commit" alone means commit and stop. "Wrap up" can follow another mode ("half send and wrap up"): finish that mode first. "Tell it to wrap up" is about another agent, not this session. Full send always goes through a PR, however small the change. The user's words override any step, such as "no review", "don't wait for CI" or "have neon review it".
+"Commit" alone means commit and stop. "Wrap up" can follow another mode ("half send and wrap up"): finish that mode first. "Tell it to wrap up" is about another agent, not this session. Full send always goes through a PR, however small the change. The user's words override any step, such as "no review", "don't wait for CI" or "have neon review it". Before the first commit in any mode, finish `verify`, including its fresh-eyes check, unless it already passed on this code.
 
 Full send and half send give you permission to commit, push this branch, open its PR and use `--force-with-lease` after a rebase. Full send also lets you merge. Only full send and wrap up close the session, unless the user asks. Don't stop to ask or hand the work back until the mode is finished or blocked.
 

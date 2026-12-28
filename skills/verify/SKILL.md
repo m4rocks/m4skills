@@ -16,10 +16,36 @@ Passing tests cover only what they check. Could the user still see the original 
 6. **Use the real thing after the last edit.** Confirm the running app is built from your checkout, then follow the user's path and check the side effects: files, rows, requests. If the repo has a `verify-*` skill (in `.agents/skills/`, `.claude/skills/` or `.cursor/skills/`), follow it and drive every entry point its feature map lists for this change. Update the map if a path changed.
 7. **For UI, take screenshots.** Inspect each affected layout and state, including desktop and phone when both change. Save the evidence outside the checkout in a session folder under your home directory. Move any captures made inside the repo there before removing scratch files. Include them in the PR when applicable and embed them in your reply unless `ship` has run session cleanup.
 8. **For motion, inspect the transition itself.** Capture a frame partway through each direction. For browser animations, pause and seek to a known point. If a capture shows only the settled view, retake it. Check normal playback and reduced motion separately. An active animation alone doesn't prove the effect is visible.
+9. **Get fresh eyes.** When your own checks pass, follow the section below before you report, commit or push.
 
 If one way of checking fails, try another before you call something unverified. Then say what you tried and what stopped you. Distinguish what you saw from what tests established or you inferred from code. A test on fake data or a stand-in proves only that case, so say when you used one.
 
 Use your own port and scratch folder. Track every temporary output path, including copies outside the repository. Keep evidence for review until full send or wrap up, then follow "Session cleanup" in `ship`. Check that the process answering is yours, and stop it by its ID, never by name. In m4code, `run_check` keeps build, lint and test output short.
+
+### Fresh eyes
+
+You may have built the wrong thing well. Have a new subagent on your own model use the result and judge it against the user's words. This is separate from `review`, which looks for bugs in the code.
+
+Do it for every fix, feature or change the user can see or run, including command output and API responses. Skip it only when nothing they can see or run changed, and name what you compared to know that. If you're a delegated worker, skip it and tell your parent, who runs it once on the combined result.
+
+In m4code, `list_models` marks your model as `current`. Start the verifier with `delegate` on that model and leave out `read_only`, which would stop it running the app. If you can't start a subagent, say so in the report.
+
+Send it:
+
+- every message the user wrote about this task, word for word and in order, with their screenshots
+- how to start and use the app from this checkout, with its own port and data folder
+- which layouts exist, such as desktop and phone
+- the rules below
+
+Leave out your diff, your explanation, your test results and your reading of the request. They would pass your misunderstanding on. Tell it to:
+
+1. Write what the user should see for each thing they asked, before opening the app or the code.
+2. Use the app as the user would, starting with the exact case they described. Take screenshots of visible results and look at them.
+3. Mark each thing asked `met`, `not met` or `couldn't check`, with what it saw. A related improvement doesn't make the original request `met`.
+4. List anything that looks wrong, feels unfinished or wasn't asked for.
+5. Change nothing in the checkout, start no other agents, and stop what it started.
+
+Compare `git status --short` and `git diff HEAD` before and after, because nothing stops it editing. Check each finding yourself. Fix the real ones, then send the same verifier only those to recheck, at most twice. If you disagree about what the user meant, follow "Settle what the user means" in `work`. Put anything left as `not met` or `couldn't check` in the report.
 
 ### Break the costly rules
 

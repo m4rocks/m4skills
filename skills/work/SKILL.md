@@ -54,13 +54,32 @@ Before the first edit, check your plan against the applicable skills. Include th
 
 Run every safe check before you call something unknown. Label what you predicted and didn't observe.
 
+## Settle what the user means
+
+Before you plan a change, write two lines in your task list or notes:
+
+`Asked: <what the user will see when it's done, in their words>`
+`Could also mean: <the strongest other reading, or "nothing else fits" and why>`
+
+Ask an advisor what the user means, before you build, when any of these is true:
+
+- The other reading would change what you build.
+- You couldn't reproduce the problem as the user described it, or your fix covers less than they described.
+- The user corrected you or said it still isn't right.
+
+Feeling sure of your own reading is not a reason to skip this. If the code or the conversation settles it, note where.
+
+Send the user's messages on this task word for word, with their screenshots and the facts about the app that matter. Ask how the advisor reads them and what else they could mean before you share your own reading. If you still can't tell and the answer changes the result, ask the user. In auto, take the likeliest reading and put it in the report.
+
 ## Review the plan before editing
 
 Investigate first. Read the relevant code, propose the simplest approach and decide how you'll verify the outcome the user cares about.
 
-For nontrivial changes, get one independent advisor's review of your plan before editing. This includes destructive operations, shared state, navigation, animations and changes where passing tests could hide a user-visible failure. Reusing an existing pattern doesn't exempt those cases. Skip the consultation for routine low-risk edits.
+Get one independent advisor's review of your plan before the first edit of every fix, feature or behavior change. If you already asked an advisor what the user means, send the plan to the same one as a follow-up.
 
-If you're a delegated worker, raise questions with your parent and skip delegation. In m4code, check `list_models` before each consultation. Choose a capable advisor from another model family. Use `delegate` with `read_only: true`. If delegation is unavailable, say so and continue independently.
+Skip it only for wording, a rename, a version bump, or a one-place edit whose exact result the user spelled out. Write which of these applies in the task list before you edit. "Small", "low risk" and "follows an existing pattern" are not exemptions. Destructive operations, shared state, navigation and animations always get the review.
+
+If you're a delegated worker, raise questions with your parent and skip delegation. In m4code, check `list_models` before each consultation. Choose a capable advisor from another model family, or another model if only one family is listed. Use `delegate` with `read_only: true`. If delegation is unavailable, say so and continue independently.
 
 Check remaining quota, pace and reset times across every reported window. Rule out pools without enough quota for the consultation. Prefer pools at or behind pace in every window, even if another pool has more quota left. Break ties by choosing the pool furthest behind its weekly pace, then the earliest reset. If every pool is ahead in some window, compare each pool's largest overrun in percentage points and choose the smallest.
 
@@ -70,7 +89,7 @@ For visible UI changes, ask which layouts or interaction states your screenshot 
 
 If a check fails unexpectedly after implementation, try one focused repair. If you're still stuck, exceptions pile up or you start recreating platform behavior, test the assumption behind your approach. Ask only about the remaining decision. Include the goal, the failing case, what you tried and the exact result.
 
-When a plan review applies, put it before the first edit in your task list. List any independent diff check separately.
+Put the plan review before the first edit in your task list. List the independent diff check and the fresh-eyes check in `verify` separately.
 
 ## Reuse before writing
 
