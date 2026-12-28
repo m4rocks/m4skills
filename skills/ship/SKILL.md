@@ -21,7 +21,7 @@ Full send and half send give you permission to commit, push this branch, open it
 ## Full send and half send
 
 1. **Finish and prove the change** with `work` and `verify`. Keep local tests narrow, because CI runs the full suite.
-2. **Get one review round** with the `review` skill, unless this change already had one. Fix real findings and prove the fixes yourself. Don't start a second round.
+2. **Complete the `review` skill** before opening the PR. Count rounds already completed on this change, including reviews of the combined diff. If a required round is blocked, follow "Blocked".
 3. **Open the PR**, or update the one this branch has. Branch first if you're on the default branch, and stage only your files by name. Open it ready, not draft. The title follows the repo's style and says why it matters. The body is plain prose: the problem, the fix, how you proved it, screenshots of UI changes, and risk. No AI attribution.
 4. **Babysit it.** After each push run `gh pr checks <n> --watch >/dev/null 2>&1; gh pr checks <n>`. Read only comments newer than the push. Check each bot finding against the code, fix the real ones and answer the rest. Rebase when behind.
 5. **Check the gate** on the latest commit: required checks are green, findings are answered, no review requests changes, and the PR is mergeable. Use `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,reviewDecision` and `gh pr checks <n> --required`.

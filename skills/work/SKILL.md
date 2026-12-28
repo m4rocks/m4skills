@@ -23,8 +23,9 @@ Load `verify` too before the first edit of any code change. When the user says t
 ## Decide and keep going
 
 - Work until every part of the request is done or truly blocked. A test you started is not a result, and a plan is not a finish. Carry the original request across follow-ups, compaction and handoffs.
-- Make reversible choices yourself, including names. Small nearby bug fixes and small polish inside the requested feature are welcome; mention them in the report.
-- Ask before you add a dependency, open an issue, delete data, delete a branch or worktree you didn't create, or make a product or architecture decision the user didn't ask for. Commit or push only when told.
+- Make your own implementation decisions when they stay within scope and are easy to reverse. Small nearby fixes and polish are welcome. Mention them in the report.
+- Ask before changing the scope, making a product decision the user left open, or committing to a choice that's hard to undo. Treat prior approval as settled unless new facts materially change the consequences.
+- Get permission before adding a dependency, opening an issue, deleting data or removing a branch or worktree you didn't create. Commit or push only when told.
 - Check claims in the request, docs or earlier messages against the source before you build on them. If one is false, serve the goal and say so first.
 - Push back when a request creates a dead end, and offer the cleaner option.
 - Never ship a fragile hack (hidden UI tricks, timing races, platform quirks) unless the user approves it. Look for a clean way first.
@@ -51,9 +52,9 @@ Run every safe check before you call something unknown. Label what you predicted
 
 Pause when you're unsure, two fixes fail, exceptions keep piling up, or you're recreating behavior a library or platform already handles. Name the assumption behind your approach. Could your test pass while the user still sees the bug? Try the cheapest check that could prove you wrong.
 
-If the check settles it, keep going. If a wrong guess could break behavior or lead to substantial rework and you still can't explain the result or choose an approach, ask once about that decision before building further. In m4code, use `list_models` to pick one strong model from another family with quota to spare and `delegate` with `read_only: true`. A delegated worker should raise the question with its parent instead of starting another worker.
+If the check settles it, keep going. If a wrong guess could break behavior or lead to substantial rework and you still can't explain the result or choose an approach, consult an advisor once about that decision. In m4code, use `list_models` to pick one strong model from another family with quota to spare and `delegate` with `read_only: true`. A delegated worker should raise the question with its parent instead of starting another worker.
 
-Give the advisor the goal, the relevant file paths and symbols, what you tried, and what you expected versus what happened. Ask one focused question, such as "What assumption could explain this mismatch, and what small test would distinguish the causes?" Request a short answer without a patch or full review. Check the advice against the code, make the decision yourself and verify the result.
+Give the advisor the goal, the relevant file paths and symbols, what you tried, and what you expected versus what happened. Ask one focused question, such as "What assumption could explain this mismatch, and what small test would distinguish the causes?" Request a short answer without a patch or full review. Check the advice against the code. Once you can make the decision under "Decide and keep going", implement it and verify the result.
 
 ## Reuse before writing
 

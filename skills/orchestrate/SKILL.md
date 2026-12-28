@@ -43,5 +43,5 @@ Tell it to change nothing else, not to commit, to choose names and other small d
 
 1. When every worker is done, check `git status` for stray or overlapping edits.
 2. Run lint, types and the full test suite once on the combined result, and use the app as the user would.
-3. Get one review of the combined diff with the `review` skill, from a family that didn't write it. Send real findings back to the owning worker, or fix small ones yourself.
+3. Run the `review` skill on the combined diff. After each round, verify the findings. Send real findings back to the owning worker, or fix small ones yourself.
 4. Commit in logical groups only if the user told you to.

@@ -1,17 +1,19 @@
 ---
 name: review
-description: Get a code review from another model. Use for "review this", "second opinion", "sol loop", "have neon / opus / sonnet look at it" or "look for bugs", and for the review step of full send and half send.
+description: Use for "review this", "second opinion", "have a model review it", "look for bugs", and the review step of full send and half send.
 ---
 
-Run one round with one strong reviewer that starts cold. More rounds only if the user asks.
+Run two rounds in sequence with two different models unless the user specifies otherwise. Give each reviewer the current diff and the original goal. Let the second reviewer form an independent opinion without seeing the first report.
 
-## Pick the reviewer
+## Pick a reviewer for each round
 
-1. If the user named a model, use it.
-2. Otherwise pick a strong model from a different family than the one that wrote the code. Among those, take the quota pool furthest behind its weekly pace, and avoid pools that are low, nearly full on the short window or ahead of pace.
-3. If no other family is available, use the strongest model you have and say so.
+Check `list_models` before each round in m4code. Honor any model the user names. For the remaining slots:
 
-In m4code, `list_models` shows models and quota. Start the reviewer with `delegate`, `read_only: true` and high effort. If an agent refuses read-only (Mistral Vibe does), pick another, or if the user named it, start it without that flag and tell it to change nothing. Outside m4code, use your agent's read-only subagent. Keep working while it runs, and call `delegate_wait` only when nothing else is left.
+1. Choose a capable model with healthy quota. Check remaining capacity and reset times across all reported windows. Avoid pools ahead of pace or close to a limit. Prefer the pool furthest behind its weekly pace, then the earliest reset.
+2. Prefer a different family from the author and the other reviewer. The same model through another provider or at another effort still counts as the same model.
+3. If you run out of eligible models, report which rounds you completed and why you stopped. Never count a repeated model as a second review.
+
+In m4code, start the reviewer with `delegate`, `read_only: true` and high effort. If an agent refuses read-only (Mistral Vibe does), pick another, or if the user named it, start it without that flag and tell it to change nothing. Outside m4code, use your agent's read-only subagent. Keep working while it runs, and call `delegate_wait` only when nothing else is left.
 
 ## Brief it
 
@@ -26,6 +28,8 @@ Some read-only reviewers can't run `git diff`, so write the diff to a temp file 
 
 Each finding needs `file:line` and a label: `blocker`, `should` or `nit`. Hacks and weakened security are always `blocker`. Duplication is at least `should`.
 
-## Act on it
+## After each round
 
-If the verdict is missing or a file wasn't covered, get that part reviewed. Check each finding against the code. Fix the real ones with the smallest change, answer the wrong ones with evidence, and list extras as follow-ups. If the user asked only for a review, report the findings and don't edit.
+If the verdict is missing or a file was skipped, follow up with that reviewer. Check findings against the code. For a review-only request, leave the files unchanged and combine the verified findings into one report.
+
+When fixes are in scope, make the smallest justified changes and verify them before moving on. Refresh the diff for round two so it includes the fixes. Stop after the second round unless the user asks for more.
