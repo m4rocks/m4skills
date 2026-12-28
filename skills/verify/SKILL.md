@@ -3,7 +3,7 @@ name: verify
 description: Prove a code change really works. Load with work before the first edit of any code change (fix, feature, UI, removal, refactor), and for "verify", "prove it", "test it live" or "screenshots". Also builds and audits a repo's verify-* skill and feature map, and runs formal checks.
 ---
 
-A green build is not proof. Use the real app the way the user would, and look at the result.
+Passing tests cover only what they check. Could the user still see the original problem while every assertion passes? Use the real app the way the user would and inspect the result. Judge the design separately from the test results.
 
 ## Verify a change
 

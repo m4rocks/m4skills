@@ -5,6 +5,8 @@ description: Load first for any task in a code repo, before reading or editing. 
 
 Aim for code the next person can change in one place, with evidence that it does what the user needs.
 
+Choose the simplest reliable solution you'd want to maintain six months from now. Even when every test passes, ask what complexity you can remove and what the repo or platform already does for you.
+
 ## Pick the mode
 
 | The user says | Do |
@@ -45,6 +47,14 @@ Load `verify` too before the first edit of any code change. When the user says t
 
 Run every safe check before you call something unknown. Label what you predicted and didn't observe.
 
+## When to ask for advice
+
+Pause when you're unsure, two fixes fail, exceptions keep piling up, or you're recreating behavior a library or platform already handles. Name the assumption behind your approach. Could your test pass while the user still sees the bug? Try the cheapest check that could prove you wrong.
+
+If the check settles it, keep going. If a wrong guess could break behavior or lead to substantial rework and you still can't explain the result or choose an approach, ask once about that decision before building further. In m4code, use `list_models` to pick one strong model from another family with quota to spare and `delegate` with `read_only: true`. A delegated worker should raise the question with its parent instead of starting another worker.
+
+Give the advisor the goal, the relevant file paths and symbols, what you tried, and what you expected versus what happened. Ask one focused question, such as "What assumption could explain this mismatch, and what small test would distinguish the causes?" Request a short answer without a patch or full review. Check the advice against the code, make the decision yourself and verify the result.
+
 ## Reuse before writing
 
 Take the first step that solves it: delete or skip it, reuse or extend code in the repo, use the framework, standard library or an installed dependency, and only then write new code.
@@ -72,8 +82,6 @@ If the shared piece doesn't exist, make it first: move the common part out of th
 If you changed approach, reread your whole diff against the original request. Remove what only the earlier approach needed and simplify what remains. Check for unintended effects beyond the request, especially in shared code.
 
 Prove it with `verify`, then read your diff as its next maintainer. Look for a rule that lives in two places, a layer or option nobody uses, input that worked before and fails now, and leftovers such as debug logs, temp files, dead code and stale docs.
-
-If a fix fails twice, test the assumption both attempts share. For advice, ask a strong model from another family, read-only (`delegate` in m4code).
 
 ## Release
 
