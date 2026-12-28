@@ -54,7 +54,9 @@ Investigate first. Read the relevant code, propose the simplest approach and dec
 
 For nontrivial changes, consult one advisor before the first edit, even if you're confident. This includes destructive operations, changes that coordinate state across components and cases where a passing test could hide a user-visible failure. Skip the consultation for mechanical edits and straightforward, low-risk uses of an established pattern.
 
-If you're a delegated worker, raise questions with your parent and skip delegation. In m4code, use `list_models` to pick a strong model from another family with quota to spare. Use `delegate` with `read_only: true`. If delegation is unavailable, say so and continue independently.
+If you're a delegated worker, raise questions with your parent and skip delegation. In m4code, check `list_models` before each consultation. Choose a capable advisor from another model family. Use `delegate` with `read_only: true`. If delegation is unavailable, say so and continue independently.
+
+Check remaining quota, pace and reset times across every reported window. Rule out pools without enough quota for the consultation. Prefer pools at or behind pace in every window, even if another pool has more quota left. Break ties by choosing the pool furthest behind its weekly pace, then the earliest reset. If every pool is ahead in some window, compare each pool's largest overrun in percentage points and choose the smallest.
 
 Give the advisor the goal, relevant file paths and symbols, your approach, assumptions and verification plan. Ask for brief guidance without a patch or full solution. "What am I overlooking? Is there a simpler approach to maintain? How could my checks pass while the user still sees the problem?"
 
