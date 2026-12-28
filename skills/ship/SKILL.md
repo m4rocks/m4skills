@@ -40,10 +40,10 @@ Stage only your files by name and commit. Fetch, rebase, run the full suite once
 
 ## Wrap up
 
-1. Commit what is left of this session's work, only your files by name, and push the branch you're on. If it has a PR, that updates it. Don't open a PR, start a review, wait for CI or merge. If there is nothing to commit or push, go on.
-2. Follow "Session cleanup" below. Remove its worktree once everything in it is pushed, and its branch only if it is merged.
-3. Run `git status` and confirm the remote has your commit. Leave other people's changes alone and mention them.
-4. Close the session, then report. If the push failed or work would be lost, leave the session open and say why.
+1. Commit only this session's files by name and push the current branch if needed. Don't open a PR, start a review, wait for CI or merge. Confirm the remote has your commit before removing anything. If the push failed, leave the session open and say why.
+2. Follow "Session cleanup" below. Check `git status` in the original checkout. Leave other people's changes alone and mention them.
+3. Remove only this session's clean, pushed worktree. Keep unmerged branches. Never remove the main checkout or a shared worktree.
+4. Close the session, then report the branch, commit and cleanup result. If work would be lost or cleanup failed, leave the session open and say why.
 
 ## Session cleanup
 
@@ -52,6 +52,8 @@ For full send and wrap up, clean up before removing the worktree or closing the 
 1. Review the whole session's commands and output paths, including copies saved outside the repository. Stop only processes this session started.
 2. Remove this session's temporary files, scratch folders, build output and local verification evidence, including screenshots, animation frames, recordings and logs. Keep requested deliverables and anything the user explicitly asked to keep. In shared folders, remove only files you can attribute to this session. Never delete a shared folder or another session's files.
 3. Recheck each location you used. A clean `git status` cannot show ignored files or files outside the repository. If cleanup fails or ownership is unclear, leave the session open and report the remaining paths and why.
+
+When removing this session's worktree in m4code, record its full path, branch and verified commit first. If you are in it, call `switch_worktree` for `main` and end the turn immediately. On resumption, continue cleanup without committing or pushing again. Confirm the original target with `list_worktrees`, call `delete_worktree` with its full path without discarding files, and verify removal before closing.
 
 ## Sweep
 
@@ -68,7 +70,7 @@ This covers the whole repo, not only this session. "Clean up leftovers" after ot
 
 Only close after session cleanup succeeds. In m4code, full send and wrap up count as the user asking to close this session. Find its id with `list_code_sessions` (marked "this session") and call `close_session` **before** you write the report. The session closes when your turn ends, so the report still arrives. If you write the report first, the turn ends and the session stays open. Without m4code, skip this.
 
-Make the report your last message, in about 100 words: the PR link and merge commit (or "ready to merge"), screenshots of UI changes if retained, one line of proof, then bullets only for decisions, risks and anything unverified. Summarize visual results without linking deleted files. Don't list passing checks.
+Make the report your last message, in about 100 words. For wrap up, give the branch, commit and cleanup result. For a PR, give its link and merge commit or say "ready to merge". Include retained screenshots, one line of proof and any decisions, risks or gaps. Summarize visual results without linking deleted files. Don't list passing checks.
 
 ## Blocked
 

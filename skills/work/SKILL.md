@@ -5,6 +5,10 @@ description: Load first for any task in a code repo, before reading or editing. 
 
 Aim for code the next person can change in one place, with evidence that it does what the user needs.
 
+In m4code, discover the tools you need before choosing a workflow. If tools are searchable, look them up by name (in Vibe, use `search_tool_functions` in `mcp_m4code`). A tool missing from the initial list may still be available.
+
+Stay in the current checkout unless the user requests a worktree. In m4code, use `list_worktrees` and `switch_worktree` for this session. Skip native worktree skills such as `vibe:worktree`. For a new session the user wants in a worktree, pass `worktree` to `start_code_session` so it starts there. Choose an unused name for a new worktree. If the host can't do it, report the limitation before editing.
+
 Choose the simplest reliable solution you'd want to maintain six months from now. Even when every test passes, ask what complexity you can remove and what the repo or platform already does for you.
 
 ## Pick the mode
@@ -20,7 +24,7 @@ Choose the simplest reliable solution you'd want to maintain six months from now
 
 Load `verify` too before the first edit of any code change. When the user says to push, merge or send it, load `ship`.
 
-Before implementation, add each verification and cleanup step required by the applicable skills to your task plan. Keep each step pending until you have evidence it's complete.
+Before the first edit, check your plan against the applicable skills. Include the plan review below when required. List each verification and cleanup step separately, including what evidence to keep. Keep each step pending until you have evidence it's complete.
 
 ## Decide and keep going
 
@@ -31,7 +35,7 @@ Before implementation, add each verification and cleanup step required by the ap
 - Check claims in the request, docs or earlier messages against the source before you build on them. If one is false, serve the goal and say so first.
 - Push back when a request creates a dead end, and offer the cleaner option.
 - Never ship a fragile hack (hidden UI tricks, timing races, platform quirks) unless the user approves it. Look for a clean way first.
-- Run `git status` before the first edit. Changes you didn't make belong to someone else, so never edit, stage or revert them. Stay in the current checkout unless the user asks for a worktree. Then name it yourself and, in m4code, use `switch_worktree`.
+- Run `git status` before the first edit. Changes you didn't make belong to someone else, so never edit, stage or revert them.
 
 ### Go auto
 
@@ -50,11 +54,11 @@ Before implementation, add each verification and cleanup step required by the ap
 
 Run every safe check before you call something unknown. Label what you predicted and didn't observe.
 
-## Ask for advice before implementation
+## Review the plan before editing
 
 Investigate first. Read the relevant code, propose the simplest approach and decide how you'll verify the outcome the user cares about.
 
-For nontrivial changes, consult one advisor before the first edit, even if you're confident. This includes destructive operations, changes that coordinate state across components and cases where a passing test could hide a user-visible failure. Skip the consultation for mechanical edits and straightforward, low-risk uses of an established pattern.
+For nontrivial changes, get one independent advisor's review of your plan before editing. This includes destructive operations, shared state, navigation, animations and changes where passing tests could hide a user-visible failure. Reusing an existing pattern doesn't exempt those cases. Skip the consultation for routine low-risk edits.
 
 If you're a delegated worker, raise questions with your parent and skip delegation. In m4code, check `list_models` before each consultation. Choose a capable advisor from another model family. Use `delegate` with `read_only: true`. If delegation is unavailable, say so and continue independently.
 
@@ -62,7 +66,7 @@ Check remaining quota, pace and reset times across every reported window. Rule o
 
 Give the advisor the goal, relevant file paths and symbols, your approach, assumptions and verification plan. Ask for brief guidance without a patch or full solution. "What am I overlooking? Is there a simpler approach to maintain? How could my checks pass while the user still sees the problem?"
 
-For visible UI changes, ask the advisor which layouts or interaction states your screenshot plan misses. Check the advice against the code and add any missing checks to your task plan before editing. Follow "Decide and keep going" to make your own decisions, then implement and verify the change.
+For visible UI changes, ask which layouts or interaction states your screenshot plan misses. Check the advice against the code, update the plan and proceed independently within the agreed scope. The advisor gives guidance. Only ask the user about decisions that need their input under "Decide and keep going".
 
 If you're unsure, two fixes fail, exceptions pile up or you start recreating platform behavior, test the assumption behind your approach. Seek further advice only when a new, consequential question survives a quick check. Explain what you tried, what you expected and what happened. Ask about that decision alone.
 
