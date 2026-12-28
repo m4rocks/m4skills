@@ -62,7 +62,7 @@ Check remaining quota, pace and reset times across every reported window. Rule o
 
 Give the advisor the goal, relevant file paths and symbols, your approach, assumptions and verification plan. Ask for brief guidance without a patch or full solution. "What am I overlooking? Is there a simpler approach to maintain? How could my checks pass while the user still sees the problem?"
 
-Check the advice against the code. Follow "Decide and keep going" to make your own decisions, then implement and verify the change.
+For visible UI changes, ask the advisor which layouts or interaction states your screenshot plan misses. Check the advice against the code and add any missing checks to your task plan before editing. Follow "Decide and keep going" to make your own decisions, then implement and verify the change.
 
 If you're unsure, two fixes fail, exceptions pile up or you start recreating platform behavior, test the assumption behind your approach. Seek further advice only when a new, consequential question survives a quick check. Explain what you tried, what you expected and what happened. Ask about that decision alone.
 

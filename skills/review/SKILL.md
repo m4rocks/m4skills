@@ -17,6 +17,8 @@ In m4code, start the reviewer with `delegate`, `read_only: true` and high effort
 
 ## Brief it
 
+For visible UI changes, give each reviewer the latest screenshots and any explicit user waiver. Ask them to identify affected layouts and states from the goal and diff, then check the screenshots against that list. Flag missing, outdated or inaccessible evidence as a `blocker` against the relevant UI line unless the user waived that check. Name the missing view even when the code looks correct and tests pass.
+
 Some read-only reviewers can't run `git diff`, so write the diff to a temp file in the workspace and delete it afterward. Send the repo path, base commit, goal, what is out of scope, check results and the path to the diff. Then ask for:
 
 - **Bugs**: input that worked before and now fails, missed cancel or error paths, races, catches that drop the reason.
