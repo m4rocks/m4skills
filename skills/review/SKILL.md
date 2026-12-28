@@ -3,7 +3,7 @@ name: review
 description: Use for "review this", "second opinion", "have a model review it", "look for bugs", and the review step of full send and half send.
 ---
 
-Run two rounds in sequence with two different models unless the user specifies otherwise. Give each reviewer the current diff and the original goal. Let the second reviewer form an independent opinion without seeing the first report.
+For a review request, full send or half send, run two rounds in sequence with two different models unless the user specifies otherwise. Let the second reviewer form an independent opinion without seeing the first report. For the focused check in `work`, use one read-only advisor at medium effort when available. Skip round two for that check.
 
 ## Pick a reviewer for each round
 
@@ -13,13 +13,15 @@ Check `list_models` before each round in m4code. Honor any model the user names.
 2. Prefer a different family from the author and the other reviewer. The same model through another provider or at another effort still counts as the same model.
 3. If you run out of eligible models, report which rounds you completed and why you stopped. Never count a repeated model as a second review.
 
-In m4code, start the reviewer with `delegate`, `read_only: true` and high effort. If an agent refuses read-only (Mistral Vibe does), pick another, or if the user named it, start it without that flag and tell it to change nothing. Outside m4code, use your agent's read-only subagent. Keep working while it runs, and call `delegate_wait` only when nothing else is left.
+In m4code, start the reviewer with `delegate`, `read_only: true` and high effort for formal rounds. If an agent refuses read-only (Mistral Vibe does), pick another, or if the user named it, start it without that flag and tell it to change nothing. Outside m4code, use your agent's read-only subagent. Keep working while it runs, and call `delegate_wait` only when nothing else is left.
 
 ## Brief it
 
 For visible UI changes, give each reviewer the latest screenshots and any explicit user waiver. Ask them to identify affected layouts and states from the goal and diff, then check the screenshots against that list. Flag missing, outdated or inaccessible evidence as a `blocker` against the relevant UI line unless the user waived that check. Name the missing view even when the code looks correct and tests pass.
 
-Some read-only reviewers can't run `git diff`, so write the diff to a temp file in the workspace and delete it afterward. Send the repo path, base commit, goal, what is out of scope, check results and the path to the diff. Then ask for:
+Send the original goal, scope, base commit, check results and current changes, including staged edits and the contents of new files. Many read-only reviewers can't run Git, so put the diff in the first message or give the path to a temporary copy in the workspace. Delete the copy afterward. For a large change, focus on the affected production paths and identify any omissions.
+
+For a focused check, ask for a concrete failure that could pass the current tests and the smallest fix. Separate required fixes from optional simplifications. If code was removed or replaced, check which behavior it preserved. If operations can overlap, trace two calls through the reads, writes and returned results. What can change while a call waits or after it releases a lock? Can it return another caller's result? Check for:
 
 - **Bugs**: input that worked before and now fails, missed cancel or error paths, races, catches that drop the reason.
 - **Security**: weakened defaults, unsafe casts, unparsed input, and rules a new route has to remember to call or that leave out methods, content types or uncaught errors.
@@ -32,6 +34,6 @@ Each finding needs `file:line` and a label: `blocker`, `should` or `nit`. Hacks 
 
 ## After each round
 
-If the verdict is missing or a file was skipped, follow up with that reviewer. Check findings against the code. For a review-only request, leave the files unchanged and combine the verified findings into one report.
+Ask what the reviewer checked, what they skipped and their verdict. An empty, unrelated or timed-out reply leaves the scope unreviewed. Narrow the question to the missing paths or report the gap. Check each finding against the code. For a review-only request, leave the files unchanged and combine the verified findings into one report.
 
-When fixes are in scope, make the smallest justified changes and verify them before moving on. Refresh the diff for round two so it includes the fixes. Stop after the second round unless the user asks for more.
+When fixes are in scope, fix confirmed defects with the smallest change and one focused regression check per distinct failure. Take optional advice only when it simplifies the result. Verify the fixes. For a formal review, refresh the diff for round two. Stop after the second round unless the user asks for more.

@@ -68,7 +68,9 @@ Give the advisor the goal, relevant file paths and symbols, your approach, assum
 
 For visible UI changes, ask which layouts or interaction states your screenshot plan misses. Check the advice against the code, update the plan and proceed independently within the agreed scope. The advisor gives guidance. Only ask the user about decisions that need their input under "Decide and keep going".
 
-If you're unsure, two fixes fail, exceptions pile up or you start recreating platform behavior, test the assumption behind your approach. Seek further advice only when a new, consequential question survives a quick check. Explain what you tried, what you expected and what happened. Ask about that decision alone.
+If a check fails unexpectedly after implementation, try one focused repair. If you're still stuck, exceptions pile up or you start recreating platform behavior, test the assumption behind your approach. Ask only about the remaining decision. Include the goal, the failing case, what you tried and the exact result.
+
+When a plan review applies, put it before the first edit in your task list. List any independent diff check separately.
 
 ## Reuse before writing
 
@@ -90,9 +92,18 @@ If the shared piece doesn't exist, make it first: move the common part out of th
 - Parse untrusted data once at the boundary with the repo's schema library, container shape first. Trust typed values inside.
 - Keep the original reason when you catch or translate an error.
 - For stateful code, trace success, failure, cancel and early return, and release what you own on each.
+- When a write can wait for a lock, check expiry, ownership and permission after you hold it, including reading the clock. Return the row that write produced, not one read after the lock is released.
 - Never weaken a security default, test, lint rule, type setting or CI step to get unblocked.
 
 ## Before you finish
+
+Check `git status --short` and `git diff HEAD` against the request. Include new files. Confirm the intended edits exist and run focused checks before spending a review call.
+
+### Focused diff check
+
+For concurrent writes, permissions, money or irreversible operations, get one independent read-only review of the actual diff. In m4code, use `list_models` and `delegate` with `read_only: true` and a different model family. A built-in reviewer doesn't count. Use the quota rules above and the focused brief in `review`. If a formal review is already planned, its first round covers this check. Keep both formal rounds. When delegating, run the check on the combined change yourself. Workers send their diff and remaining risks to you.
+
+### Final pass
 
 If you changed approach, reread your whole diff against the original request. Remove what only the earlier approach needed and simplify what remains. Check for unintended effects beyond the request, especially in shared code.
 
