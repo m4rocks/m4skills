@@ -48,13 +48,19 @@ Load `verify` too before the first edit of any code change. When the user says t
 
 Run every safe check before you call something unknown. Label what you predicted and didn't observe.
 
-## When to ask for advice
+## Ask for advice before implementation
 
-Pause when you're unsure, two fixes fail, exceptions keep piling up, or you're recreating behavior a library or platform already handles. Name the assumption behind your approach. Could your test pass while the user still sees the bug? Try the cheapest check that could prove you wrong.
+Investigate first. Read the relevant code, propose the simplest approach and decide how you'll verify the outcome the user cares about.
 
-If the check settles it, keep going. If a wrong guess could break behavior or lead to substantial rework and you still can't explain the result or choose an approach, consult an advisor once about that decision. In m4code, use `list_models` to pick one strong model from another family with quota to spare and `delegate` with `read_only: true`. A delegated worker should raise the question with its parent instead of starting another worker.
+For nontrivial changes, consult one advisor before the first edit, even if you're confident. This includes destructive operations, changes that coordinate state across components and cases where a passing test could hide a user-visible failure. Skip the consultation for mechanical edits and straightforward, low-risk uses of an established pattern.
 
-Give the advisor the goal, the relevant file paths and symbols, what you tried, and what you expected versus what happened. Ask one focused question, such as "What assumption could explain this mismatch, and what small test would distinguish the causes?" Request a short answer without a patch or full review. Check the advice against the code. Once you can make the decision under "Decide and keep going", implement it and verify the result.
+If you're a delegated worker, raise questions with your parent and skip delegation. In m4code, use `list_models` to pick a strong model from another family with quota to spare. Use `delegate` with `read_only: true`. If delegation is unavailable, say so and continue independently.
+
+Give the advisor the goal, relevant file paths and symbols, your approach, assumptions and verification plan. Ask for brief guidance without a patch or full solution. "What am I overlooking? Is there a simpler approach to maintain? How could my checks pass while the user still sees the problem?"
+
+Check the advice against the code. Follow "Decide and keep going" to make your own decisions, then implement and verify the change.
+
+If you're unsure, two fixes fail, exceptions pile up or you start recreating platform behavior, test the assumption behind your approach. Seek further advice only when a new, consequential question survives a quick check. Explain what you tried, what you expected and what happened. Ask about that decision alone.
 
 ## Reuse before writing
 
