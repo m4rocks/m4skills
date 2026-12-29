@@ -1,17 +1,14 @@
 ---
 name: orchestrate
-description: Use when the user asks for subagents, workers, parallel work, "delegate" or "orchestrate", gives the work to a named model, or when a multi-part feature splits cleanly across independent files. If the named model should only review, use verify.
+description: Load whenever the user asks to "swarm", "delegate", "orchestrate", "use subagents", "use workers", or "work in parallel", even mid-task. Also use when they assign work to another model. For a swarm review, use verify too. Task size alone never triggers a swarm.
 ---
 
-You own the design, integration, final checks and every commit. Workers execute bounded slices in fresh contexts.
+Keep the current model as lead. Apply this to the requested work only. Quoted examples, discussion of delegation and "don't delegate" don't start workers. If asked mid-task, split what's left.
 
-1. **Split by file ownership.** Give each worker disjoint files. Build shared types or contracts first yourself. Do a tiny piece yourself if explaining it takes longer than doing it.
-2. **Pick worker models.** Use the models the user or project rules specify — never silently substitute another model. Otherwise pick capable fast models furthest behind their usage pace. In m4code, use `list_models` and `delegate`.
-3. **Dispatch in parallel.** Launch every independent worker (typically 2–4) in one batch before waiting on any of them. Serialize only explicit dependencies.
-4. **Keep worker briefs short.** A worker knows nothing about this session and doesn't need the orchestrator's playbook:
-   > Goal: [what and why]. Your files: [list]. Others own: [list]. Reuse: [existing code].
-   > Done when: [result to see, exact check command to run]. Don't commit, sub-delegate, or touch other files. Decide small details yourself.
-   > Reply briefly with what changed and what you didn't check.
-5. **Integrate and steer.** Answer small questions yourself. Send fixes back to the worker that owns those files. After two failed fixes, take over or escalate to a stronger model.
-6. **Verify the combined result.** Read the full diff yourself — a worker's report isn't proof. Run the full checks once, then run `verify` (including an independent review on risky diffs) on the whole change yourself.
-7. **Commit only if told.**
+1. **Count workers.** Start the number requested, excluding yourself. "Swarm", "delegate", "orchestrate" and other unnumbered team requests mean at least two workers. An explicit single assignment gets one. If capacity is limited, use batches. If you can't start the requested workers, say how many started and why.
+2. **Choose the simplest correct approach.** Check what already works and share the goal, constraints and relevant findings once. For separate changes, agree on shared interfaces first and give each file one writer. For one small fix, pair a builder with a read-only scout who identifies edge cases. For investigation, give each scout a different question and keep both read-only.
+3. **Launch independent workers together** before waiting. Respect requested models and project rules. Otherwise choose capable models with quota to spare. Never silently substitute. In m4code use `list_models` and `delegate`, with `read_only: true` for scouts and reviewers.
+4. **Give each worker a short brief.** Include the original goal, their part, files they own, existing code to reuse, expected behavior and exact check. Ask for changes, evidence and gaps. No commits, further delegation or edits outside their files.
+5. **Integrate and verify.** Resolve disagreements against the code. After two failed fixes, revisit the assumption with an advisor under `work`. Inspect the combined diff yourself and personally run `verify` on the integrated result, including independent review for risky changes. Check the original behavior and report any missing proof. Worker summaries alone cannot establish success.
+
+Keep the original scope. Investigations stay read-only. Only ship when requested, following `ship`.

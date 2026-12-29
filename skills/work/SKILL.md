@@ -5,6 +5,8 @@ description: Load first for any task in a code repo, before reading or editing. 
 
 The current code is the truth. Old plans, notes and comments are claims to check.
 
+**Team requests.** Load `orchestrate` whenever asked to swarm, delegate or use workers, even mid-task. Otherwise keep implementation solo. Advisor and verification rules still apply.
+
 **Only a question or an investigation?** Edit nothing. Follow one real case to the first place it goes wrong. Answer with the cause, your proof and the fix you'd make.
 
 ## Every code change
@@ -15,7 +17,7 @@ Put these steps in your task list. Close each one with what you ran and saw, or 
 2. **See the problem.** Run `git status` and leave changes you didn't make alone. For a bug, reproduce the user's exact symptom, not one near it. If it won't reproduce, add logging and test competing causes.
 3. **Trace the code** through its callers, saved data and outside interfaces. Find the first wrong decision, and the closest existing code to reuse.
 4. **Ask an advisor** if a case below applies. Otherwise write `advisor: not needed`.
-5. **Make the smallest change** where the cause is. Keep each rule in one place. Remove what it replaces, but keep what other users of the code rely on. Finish an edit batch and run focused checks before running a slow full build.
+5. **Choose the simplest correct fix.** First check whether existing behavior, configuration or deleting redundant code solves it. Then reuse existing code before adding anything new. Fix the cause. Keep each rule in one place. Remove what it replaces, but keep what other users of the code rely on. Finish an edit batch and run focused checks before running a slow full build.
 6. **Read your whole diff.** Remove anything the request doesn't need.
 7. **Prove it** with the `verify` skill. If you edit again, redo the checks that edit affects.
 8. **Report** in about 100 words: what works now, screenshots for UI, one line of proof, then decisions and anything you couldn't check.
@@ -23,7 +25,7 @@ Put these steps in your task list. Close each one with what you ran and saw, or 
 ## Execution habits
 
 - **Wait once, don't spin:** for a slow build or test run, use one blocking wait with a generous timeout rather than polling or sleeping in a loop.
-- **Keep fixes lean:** handle small, localized, low-risk fixes solo; skip advisor and review when checks pass.
+- **Keep fixes lean:** for small, low-risk fixes, skip optional advice and review. Honor explicit team requests.
 - **Shared data:** once you hold the lock that protects the write, read the time, owner and permission again. Return the row you wrote, not a later read.
 - **Every way out:** trace success, error, cancel and retry. Each must release what it holds, and running it twice must be safe.
 - **Hidden causes:** a guard, retry or swallowed error that hides a bad state is not a fix. Stop the bad state from being created.
