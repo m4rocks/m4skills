@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Use when the user asks for subagents, workers, parallel work, "delegate" or "orchestrate", gives the work to a named model, or when a multi-part feature splits cleanly across independent files. If the named model should only review, use verify.
+description: Use when the user asks for subagents, workers, parallel work, "delegate" or "orchestrate", gives the work to a named model, or when a multi-part feature splits cleanly across independent files.
 ---
 
 You own the design, integration, final checks and every commit. Workers execute bounded slices in fresh contexts.
@@ -13,5 +13,5 @@ You own the design, integration, final checks and every commit. Workers execute 
    > Done when: [result to see, exact check command to run]. Don't commit, sub-delegate, or touch other files. Decide small details yourself.
    > Reply briefly with what changed and what you didn't check.
 5. **Integrate and steer.** Answer small questions yourself. Send fixes back to the worker that owns those files. After two failed fixes, take over or escalate to a stronger model.
-6. **Verify the combined result.** Read the full diff yourself — a worker's report isn't proof. Run the full checks once, then run `verify` (including an independent review on risky diffs) on the whole change.
+6. **Verify the combined result.** Read the full diff yourself — a worker's report isn't proof. Run the full checks once, then run `verify` on the whole change.
 7. **Commit only if told.**

@@ -23,7 +23,7 @@ Put these steps in your task list. Close each one with what you ran and saw, or 
 ## Execution habits
 
 - **Wait once, don't spin:** for a slow build or test run, use one blocking wait with a generous timeout rather than polling or sleeping in a loop.
-- **Keep fixes lean:** handle small, localized, low-risk fixes solo; skip advisor and review when checks pass.
+- **Keep fixes lean:** handle small, localized, low-risk fixes solo; skip advisor when checks pass.
 - **Shared data:** once you hold the lock that protects the write, read the time, owner and permission again. Return the row you wrote, not a later read.
 - **Every way out:** trace success, error, cancel and retry. Each must release what it holds, and running it twice must be safe.
 - **Hidden causes:** a guard, retry or swallowed error that hides a bad state is not a fix. Stop the bad state from being created.

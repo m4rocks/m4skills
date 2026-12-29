@@ -12,8 +12,8 @@ Use the user's latest words to pick one row:
 | "push to main", "merge to main", "straight to main" | **Main** | open |
 | "open a PR", "create a PR", "file a PR" | **Open PR** and stop | open |
 | "babysit", "watch the PR" | **Babysit PR** without merging | open |
-| "half send", "let me review", "don't merge", "full stop" | **PR** (with reviews), ready but not merged | open |
-| "full send", "merge it" | **PR** (with reviews), merged, then **Clean up** | close |
+| "half send", "let me review", "don't merge", "full stop" | **PR**, ready but not merged | open |
+| "full send", "merge it" | **PR**, merged, then **Clean up** | close |
 | "wrap up" | **Push**, then **Clean up** | close |
 | "sweep", "clean up all branches" | Read `references/sweep.md`. | open |
 
@@ -27,7 +27,7 @@ Push to the same branch name on the remote. Don't open a PR or switch branches. 
 
 ## Main
 
-Commit, fetch, rebase onto the remote main and read every commit going out. Run the full tests once on that result, then push to the remote main. Don't open a PR, merge one or add a review beyond what `verify` needs, unless asked. If someone else's uncommitted changes block the rebase, use a temporary worktree.
+Commit, fetch, rebase onto the remote main and read every commit going out. Run the full tests once on that result, then push to the remote main. Don't open a PR or merge one unless asked. If someone else's uncommitted changes block the rebase, use a temporary worktree.
 
 ## Open PR / Babysit PR
 
@@ -36,9 +36,8 @@ Commit, fetch, rebase onto the remote main and read every commit going out. Run 
 
 ## PR (half send / full send)
 
-1. Finish two rounds of **Independent review** in `verify`. A round `verify` already ran on this code counts as the first.
-2. **Open PR** (above), then **Babysit PR** until required checks pass on the latest commit, no review asks for changes, comments are answered, it can merge, and its screenshots show the final UI.
-3. **Half send:** stop here and don't turn on auto-merge or join a merge queue. Stop your processes and delete scratch files, but keep the screenshots. **Full send:** merge the repo's usual way and confirm it merged.
+1. **Open PR** (above), then **Babysit PR** until required checks pass on the latest commit, no review asks for changes, comments are answered, it can merge, and its screenshots show the final UI.
+2. **Half send:** stop here and don't turn on auto-merge or join a merge queue. Stop your processes and delete scratch files, but keep the screenshots. **Full send:** merge the repo's usual way and confirm it merged.
 
 ## Clean up
 
