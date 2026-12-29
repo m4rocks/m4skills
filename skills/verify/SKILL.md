@@ -10,13 +10,13 @@ Tests can pass while the user still sees the problem. Try to prove yourself wron
 3. **Adversarial checks:** test repeated actions (duplicate submits or imports), empty or malformed inputs, storage or persistence failures, and any user-facing docs or privacy pages the change affects.
 4. **After the last edit,** run lint, types and the full tests once (if a PR follows, CI can be the full run). Build once after focused checks pass.
 5. **Try to break risky changes.** This covers saved data, permissions, money, concurrency and parsers.
-   - In a scratch copy, remove each rule you added, changed or moved, one at a time. A test must fail because of it. If none does, fix the test.
+   - In a scratch copy, remove each rule you added, changed or moved, one at a time. A test must fail because of it. If none does, fix the test. Delete the scratch copy when done.
    - For concurrency, pause one caller while it waits, then resume. Do this once with the data changed by another caller, and once with only time run out. Check both results and what was saved. Then move the check to before the wait: a test must fail.
    - Run one round of **Independent review** below on the finished diff.
 6. **Use the real app,** built from this checkout, on your own port and data folder. Batch multi-step browser checks into one script instead of dozens of tiny commands. Repeat the user's original steps, then check what else uses the code you changed, with existing data. If the repo has a `verify-*` skill, follow it.
-7. **For UI, take screenshots and look at them.** Cover every layout and state you changed, including phone. For animation, capture a frame partway each way. Save them in a session folder under your home directory.
+7. **For UI, take screenshots and look at them.** Cover every layout and state you changed, including phone. For animation, capture a frame partway each way. Save them in a session-specific subfolder under your home directory so cleanup can remove the whole folder cleanly.
 
-Say what you saw, what only tests covered and what you couldn't check. Stop only processes you started, by ID.
+Say what you saw, what only tests covered and what you couldn't check. Track every scratch copy, temp folder and process tree you create (including child processes). Delete scratch copies and temp files as soon as their check finishes, and stop every process tree you started before reporting.
 
 ## Independent review
 
@@ -24,7 +24,7 @@ Run this in a **fresh context** with a third-party model so the author never sig
 
 1. **Pick a reviewer.** Use the model the user named, or respect any model roster in project rules — never silently substitute another model. Otherwise pick a strong model from a different family than the author (and the first reviewer, on round two) that isn't ahead of its usage pace. In m4code, use `list_models`, then `delegate` with `read_only: true`. If an agent refuses read-only, pick another, or drop the flag if the user named it.
 2. **Send the brief below.** Paste the diff, because many reviewers can't run Git. Include new files. Don't share an earlier reviewer's findings.
-3. **Run each finding.** Try its failing case against the real code in a scratch copy. Drop what you disproved, and report what you couldn't settle. If the user only asked for a review, change nothing and report the real ones. Otherwise fix them, each with a test that fails without the fix.
+3. **Run each finding.** Try its failing case against the real code in a scratch copy, then delete the copy. Drop what you disproved, and report what you couldn't settle. If the user only asked for a review, change nothing and report the real ones. Otherwise fix them, each with a test that fails without the fix.
 
 An empty or off-topic reply isn't a review. Ask again with a narrower question, or report the gap.
 

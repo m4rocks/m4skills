@@ -23,11 +23,11 @@ The user's words override any step. "Half send and wrap up" means do both, in th
 
 ## Push
 
-Push to the same branch name on the remote. Don't open a PR or switch branches. If there's no branch, ask where to push.
+Push to the same branch name on the remote. Don't open a PR or switch branches. If there's no branch, ask where to push. Stop any processes you started and remove scratch copies and temp files.
 
 ## Main
 
-Commit, fetch, rebase onto the remote main and read every commit going out. Run the full tests once on that result, then push to the remote main. Don't open a PR, merge one or add a review beyond what `verify` needs, unless asked. If someone else's uncommitted changes block the rebase, use a temporary worktree.
+Commit, fetch, rebase onto the remote main and read every commit going out. Run the full tests once on that result, then push to the remote main. Don't open a PR, merge one or add a review beyond what `verify` needs, unless asked. If someone else's uncommitted changes block the rebase, use a temporary worktree and remove it once pushed. Stop your processes and delete scratch copies and temp files; keep only screenshots you embed in the final reply.
 
 ## Open PR / Babysit PR
 
@@ -43,9 +43,10 @@ Commit, fetch, rebase onto the remote main and read every commit going out. Run 
 ## Clean up
 
 1. Confirm your work is on the remote. If it isn't, stop and say why.
-2. Stop the processes you started. Delete this session's temp files, scratch copies and screenshots, including any outside the repo. Keep what the user asked for, and leave anything you can't prove is yours.
-3. Remove this session's worktree if it's clean, pushed and not shared. Never remove the main checkout or an unmerged branch. After a merge, delete its branch too, local and remote. In m4code, call `switch_worktree` to `main`, end the turn, then use `delete_worktree` when you resume.
-4. In m4code, call `close_session` on this session **before** you write the report. Leave it open if any cleanup failed.
+2. Stop every process tree you started, including child processes spawned by test runners or dev servers. Delete this session's temp files, scratch copies, temporary worktrees and screenshots, including any outside the repo. Summarize visual results in prose without linking deleted screenshots. Keep what the user asked for, and leave other sessions' files alone.
+3. Remove this session's worktree if it's clean, pushed and not shared. Never remove the main checkout or an unmerged branch. After a merge, delete its branch too, local and remote. In m4code, call `switch_worktree` to `main`, end the turn, then call `delete_worktree` by worktree name when you resume.
+4. Verify every temp path, scratch copy and removed worktree folder is actually gone from disk — a clean `git status` or `list_worktrees` does not catch leftover directories (such as ignored `node_modules` or locked folders). If anything remains, report the exact path and why, and leave the session open.
+5. In m4code, call `close_session` on this session **before** you write the report. Leave it open if any cleanup failed.
 
 ## Report
 
