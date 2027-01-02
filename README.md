@@ -1,6 +1,6 @@
 # m4skills
 
-Short skills for coding agents, written so small models follow them too. Say what you want in natural language ("fix this", "half send", "review this"). They work with any model in any harness, and use m4code's tools when they're present.
+Short skills for coding agents, written so small models follow them too. Say what you want in natural language ("fix this", "half send", "review this"). They work with any model in any harness, and use OpenCode's and opopencode's tools when they're present.
 
 ## Install
 

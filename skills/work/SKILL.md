@@ -40,7 +40,7 @@ Ask when any of these is true, even if you feel sure:
 - Two fixes have failed. First write down what both assumed, and run a check that could prove it wrong.
 - The change touches saved data, permissions, money, concurrency or anything hard to undo.
 
-An advisor is a read-only subagent, at least as strong as you. Respect any model roster the user or project rules set; never silently substitute another model. In m4code, pick one from `list_models` that isn't ahead of its usage pace, and start it with `delegate` and `read_only: true`.
+An advisor is a read-only subagent, at least as strong as you. Respect any model roster the user or project rules set; never silently substitute another model. In OpenCode, pick a model from `opencode.models` that isn't ahead of its usage pace (`usage_limits`), and start it with `subagent`, using a read-only agent if one exists or otherwise telling it to change nothing.
 
 - **About meaning,** send the user's exact messages and what the app does today. Ask what they want to see and what else they could mean. Leave out your own reading. Still unclear? Ask the user.
 - **About a plan,** send the goal, files, approach and how you'll prove it. Ask what must stay true, how it could fail, and what's simpler.
